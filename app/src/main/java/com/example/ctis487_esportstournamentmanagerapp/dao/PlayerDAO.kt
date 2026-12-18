@@ -1,4 +1,32 @@
 package com.example.ctis487_esportstournamentmanagerapp.dao
 
-class PlayerDAO {
+import androidx.lifecycle.LiveData
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Update
+import com.example.ctis487_esportstournamentmanagerapp.classes.Player
+
+@Dao
+interface PlayerDAO {
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun insertPlayer(player: Player)
+
+    @Update
+    fun updatePlayer(player: Player) : Int
+
+    @Delete
+    fun deletePlayer(player: Player) : Int
+
+    @Query("SELECT * FROM players ORDER BY playerName ASC")
+    fun getAllPlayers() : LiveData<List<Player>>
+
+    @Query("SELECT * FROM players WHERE playerId = :id")
+    fun getPlayerById(id: Int) : Player?
+
+    @Query("SELECT * FROM players WHERE teamId = :teamId")
+    fun getPlayersByTeam(teamId: Int) : LiveData<List<Player>> // only displays players belonging to that specific team
 }
