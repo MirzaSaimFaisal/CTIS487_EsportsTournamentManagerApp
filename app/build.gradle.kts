@@ -68,5 +68,4 @@ dependencies {
     kapt ("androidx.room:room-compiler:$room_version")
 
     //worker library
-    implementation("androidx.work:work-runtime-ktx:2.10.5")
-}
+    implementation("androidx.work:work-runtime-ktx:2.10.5")}
