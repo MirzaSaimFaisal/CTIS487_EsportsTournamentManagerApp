@@ -68,4 +68,12 @@ dependencies {
     kapt ("androidx.room:room-compiler:$room_version")
 
     //worker library
-    implementation("androidx.work:work-runtime-ktx:2.10.5")}
+    implementation("androidx.work:work-runtime-ktx:2.10.5")
+
+    // glide library for getting images fmom api
+    implementation ("com.github.bumptech.glide:glide:4.14.2")
+    annotationProcessor ("com.github.bumptech.glide:compiler:4.14.2")
+
+}
+
+
