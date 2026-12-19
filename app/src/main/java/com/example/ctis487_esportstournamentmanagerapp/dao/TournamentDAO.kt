@@ -16,7 +16,11 @@ interface TournamentDAO {
     fun insertTournament(tournament: Tournament)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
+<<<<<<< Updated upstream
     fun insertTournaments(tournament: List<Tournament>)
+=======
+    fun insertTournaments(list: List<Tournament>)
+>>>>>>> Stashed changes
 
     @Update
     fun updateTournament(tournament: Tournament) : Int
