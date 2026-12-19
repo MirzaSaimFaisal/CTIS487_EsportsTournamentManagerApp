@@ -8,15 +8,15 @@ import retrofit2.Call
 import retrofit2.http.GET
 
 interface ApiService {
-    @GET("b/XVWWW")
+    @GET("b/NTVL1")
     fun getTeams(): Call<List<Team>>
 
-    @GET("b/YKROT")
+    @GET("b/QU02V")
     fun getPlayers(): Call<List<Player>>
 
-    @GET("b/F6U7J")
+    @GET("b/MOQKS")
     fun getTournaments(): Call<List<Tournament>>
 
-    @GET("b/VM0X2")
+    @GET("b/0YGVY")
     fun getMatches(): Call<List<Match>>
 }

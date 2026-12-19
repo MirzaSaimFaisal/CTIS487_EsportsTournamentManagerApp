@@ -15,5 +15,6 @@ data class Player (
     val role: String = "",
     val teamId: Int? = null,
     val matchesPlayed: Int = 0,
-    val wins: Int = 0
+    val wins: Int = 0,
+    val img: String = ""
 )
