@@ -12,6 +12,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.CTIS487_EsportsTournamentManagerApp">
         <activity
+            android:name=".AddPlayerActivity"
+            android:exported="false" />
+        <activity
             android:name=".AddTeamActivity"
             android:exported="false" />
         <activity

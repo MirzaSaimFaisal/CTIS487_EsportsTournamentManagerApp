@@ -1,9 +1,11 @@
 package com.example.ctis487_esportstournamentmanagerapp.adapter
 
 import android.content.Context
+import android.content.Intent
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.example.ctis487_esportstournamentmanagerapp.AddPlayerActivity
 import com.example.ctis487_esportstournamentmanagerapp.classes.Player
 import com.example.ctis487_esportstournamentmanagerapp.databinding.ItemPlayerBinding
 
@@ -42,13 +44,21 @@ class PlayerAdapter(
         val player = players[position]
 
         holder.bind(player)
+
+        holder.itemView.setOnClickListener {
+            val intent = Intent(context, AddPlayerActivity::class.java)
+
+            intent.putExtra("playerId", player.playerId)
+            intent.putExtra("teamId", player.teamId ?: -1)
+
+            context.startActivity(intent)
+        }
     }
 
     // returns number of players
     override fun getItemCount(): Int {
         return players.size
     }
-
 
     // player ViewHolder
     class PlayerViewHolder(

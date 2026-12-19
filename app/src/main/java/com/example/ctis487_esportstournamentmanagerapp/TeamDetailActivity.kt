@@ -83,6 +83,15 @@ class TeamDetailActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
+        // when add player button clicked
+        binding.btnAddPlayer.setOnClickListener {
+            val intent = Intent(this, AddPlayerActivity::class.java)
+
+            intent.putExtra("teamId", teamId)
+
+            startActivity(intent)
+        }
+
         binding.btnDeleteTeam.setOnClickListener {
             confirmDeleteTeam(teamId)
         }
