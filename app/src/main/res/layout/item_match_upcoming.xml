@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/HubItemCard"
+    app:cardBackgroundColor="@color/upcoming_background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="6dp">
+
+        <TextView
+            android:id="@+id/tvMatchStatus"
+            style="@style/HubItemSubtitle"
+            android:text="@string/upcoming"
+            android:textColor="#97C5EC"
+            android:textStyle="bold"/>
+
+        <TextView
+            android:id="@+id/tvMatchEvent"
+            style="@style/HubItemSubtitle"
+            tools:text="Major - BO3"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp">
+
+
+            <!-- TEAM A -->
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <ImageView
+                    android:id="@+id/imgTeamA"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="@string/team_logo"
+                    tools:src="@android:drawable/ic_menu_gallery"/>
+
+                <TextView
+                    android:id="@+id/tvTeamAName"
+                    style="@style/HubItemTitle"
+                    android:gravity="center"
+                    android:textSize="12sp"
+                    tools:text="Vitality"/>
+
+            </LinearLayout>
+
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/vs"
+                android:textColor="@color/accent_gold"
+                android:textStyle="bold"
+                android:textSize="11sp"/>
+
+
+            <!-- TEAM B -->
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <ImageView
+                    android:id="@+id/imgTeamB"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="@string/team_logo"
+                    tools:src="@android:drawable/ic_menu_gallery"/>
+
+                <TextView
+                    android:id="@+id/tvTeamBName"
+                    style="@style/HubItemTitle"
+                    android:gravity="center"
+                    android:textSize="12sp"
+                    tools:text="Spirit"/>
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvMatchDate"
+            style="@style/HubItemSubtitle"
+            android:gravity="center"
+            tools:text="Tomorrow - 18:00"/>
+
+        <TextView
+            android:id="@+id/tvMatchNote"
+            style="@style/HubItemSubtitle"
+            android:layout_marginTop="6dp"
+            android:visibility="gone"/>
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

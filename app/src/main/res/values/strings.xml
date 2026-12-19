@@ -1,3 +1,20 @@
 <resources>
-    <string name="app_name">CTIS487_EsportsTournamentManagerApp</string>
+    <string name="main_title">ESPORTS MANAGER</string>
+    <string name="matches">Matches</string>
+    <string name="app_name">Esports Manager</string>
+
+    <string name="dashboard_heading">Your esports hub.</string>
+    <string name="dashboard_subtitle">Manage your tournaments, teams and matches.</string>
+    <string name="create_tournament">Create a tournament</string>
+    <string name="your_tournaments">Your tournaments</string>
+    <string name="view_all">View all</string>
+
+    <string name="upcoming">Upcoming</string>
+    <string name="completed">Completed</string>
+    <string name="team_logo">Team Logo</string>
+    <string name="vs">VS</string>
+    <string name="champions">Your Championship</string>
+    <string name="game">Your Game</string>
+    <string name="register"># Teams Registered</string>
+
 </resources>
