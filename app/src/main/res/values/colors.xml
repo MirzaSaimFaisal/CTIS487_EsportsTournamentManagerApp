@@ -10,4 +10,7 @@
     <color name="accent_gold">#E5B665</color>
     <color name="primary_text">#F4F6FA</color>
     <color name="secondary_text">#97A6BA</color>
+
+    <color name="win_color">#79D7A4</color>
+    <color name="lose_color">#F18B85</color>
 </resources>

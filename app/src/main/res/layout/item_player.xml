@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/HubItemCard">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="10dp"
+        android:gravity="center">
+
+        <!-- PLAYER PHOTO -->
+
+        <ImageView
+            android:id="@+id/imgPlayer"
+            android:layout_width="45dp"
+            android:layout_height="55dp"
+            android:scaleType="fitCenter"
+            android:contentDescription="@string/player_photo"
+            tools:src="@android:drawable/ic_menu_gallery"/>
+
+        <!-- GAMER TAG -->
+
+        <TextView
+            android:id="@+id/tvPlayerGamerTag"
+            style="@style/HubItemTitle"
+            android:gravity="center"
+            android:layout_marginTop="6dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textColor="@color/primary_text"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            tools:text="Blitz"/>
+
+        <!-- PLAYER NAME -->
+
+        <TextView
+            android:id="@+id/tvPlayerName"
+            style="@style/HubItemSubtitle"
+            android:gravity="center"
+            android:layout_marginTop="2dp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textColor="@color/secondary_text"
+            android:textSize="12sp"
+            tools:text="Luca Rossi"/>
+
+        <!-- PLAYER ROLE -->
+
+        <TextView
+            android:id="@+id/tvPlayerRole"
+            style="@style/HubItemSubtitle"
+            android:gravity="center"
+            android:layout_marginTop="6dp"
+            android:paddingHorizontal="7dp"
+            android:paddingVertical="3dp"
+            android:background="@drawable/bg_status_badge"
+            android:textColor="@color/primary_text"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            tools:text="Duelist"/>
+
+        <!-- PLAYER RATING -->
+
+        <TextView
+            android:id="@+id/tvPlayerRating"
+            style="@style/HubItemSubtitle"
+            android:layout_marginTop="6dp"
+            android:paddingHorizontal="7dp"
+            android:paddingVertical="4dp"
+            android:gravity="center"
+            android:textColor="@color/win_color"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            tools:text="1.42"/>
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

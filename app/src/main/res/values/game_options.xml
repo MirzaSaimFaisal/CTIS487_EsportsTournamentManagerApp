@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="game_options">
+        <item>Valorant</item>
+        <item>Counter-Strike 2</item>
+        <item>League of Legends</item>
+        <item>Dota 2</item>
+        <item>Rocket League</item>
+        <item>Other</item>
+    </string-array>
+</resources>

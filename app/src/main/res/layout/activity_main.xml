@@ -58,17 +58,39 @@
                 android:textColor="@color/secondary_text"
                 android:textSize="14sp"/>
 
-            <!-- CREATE TOURNAMENT -->
-            <Button
-                android:id="@+id/btnCreateTournament"
+            <!-- PRIMARY ACTIONS -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:layout_marginTop="22dp"
-                android:text="@string/create_tournament"
-                android:textStyle="bold"
-                android:textColor="@color/primary_text"
-                app:backgroundTint="@color/accent_gold"
-                app:cornerRadius="14dp"/>
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnCreateTournament"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:text="@string/create_tournament"
+                    android:textColor="@color/primary_text"
+                    android:textStyle="bold"
+                    app:backgroundTint="@color/accent_gold"
+                    app:cornerRadius="14dp" />
+
+                <Button
+                    android:id="@+id/btnManageTeams"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:text="Manage Teams"
+                    android:textAllCaps="false"
+                    android:textColor="@color/primary_text"
+                    app:cornerRadius="14dp"
+                    app:strokeColor="@color/accent_gold"
+                    app:strokeWidth="1dp" />
+            </LinearLayout>
 
             <!-- TOURNAMENTS HEADER -->
             <LinearLayout

@@ -1,5 +1,6 @@
 package com.example.ctis487_esportstournamentmanagerapp
 
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.enableEdgeToEdge
@@ -7,10 +8,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.ctis487_esportstournamentmanagerapp.adapter.MatchAdapter
 import com.example.ctis487_esportstournamentmanagerapp.adapter.TournamentAdapter
-import com.example.ctis487_esportstournamentmanagerapp.classes.Match
-import com.example.ctis487_esportstournamentmanagerapp.classes.Team
-import com.example.ctis487_esportstournamentmanagerapp.classes.Tournament
-import com.example.ctis487_esportstournamentmanagerapp.classes.TournamentTeam
+import com.example.ctis487_esportstournamentmanagerapp.classes.*
 import com.example.ctis487_esportstournamentmanagerapp.database.AppDatabase
 import com.example.ctis487_esportstournamentmanagerapp.databinding.ActivityMainBinding
 
@@ -39,6 +37,7 @@ class MainActivity : AppCompatActivity() {
         db = AppDatabase.getDB(this)
 
         insertSampleData()
+        insertSamplePlayers()
 
         matchAdapter = MatchAdapter(this, arrayListOf())
         bindingMain.recyclerMatches.adapter = matchAdapter
@@ -49,6 +48,13 @@ class MainActivity : AppCompatActivity() {
         bindingMain.recyclerTournaments.adapter = tournamentAdapter
 
         observeTournamentData()
+
+        bindingMain.btnManageTeams.setOnClickListener {
+
+            val intent = Intent(this, TeamActivity::class.java)
+
+            startActivity(intent)
+        }
     }
 
 
@@ -155,6 +161,129 @@ class MainActivity : AppCompatActivity() {
         db.matchDAO().insertMatch(match1)
         db.matchDAO().insertMatch(match2)
     }
+
+
+    private fun insertSamplePlayers() {
+
+        // Prevent duplicate sample players
+        if (db.playerDAO().getPlayerCount() > 0) {
+            return
+        }
+
+        // TEAM LIQUID (teamId = 1)
+
+        val player1 = Player(
+            playerName = "Alex Carter",
+            gamerTag = "Aero",
+            role = "Duelist",
+            teamId = 1,
+            matchesPlayed = 20,
+            wins = 15,
+            rating = 1.35
+        )
+
+        val player2 = Player(
+            playerName = "Ryan Lee",
+            gamerTag = "Vex",
+            role = "Controller",
+            teamId = 1,
+            matchesPlayed = 20,
+            wins = 13,
+            rating = 1.21
+        )
+
+        val player3 = Player(
+            playerName = "Noah Kim",
+            gamerTag = "Pulse",
+            role = "Initiator",
+            teamId = 1,
+            matchesPlayed = 20,
+            wins = 12,
+            rating = 1.18
+        )
+
+
+        // FNATIC (teamId = 2)
+
+        val player4 = Player(
+            playerName = "Luca Rossi",
+            gamerTag = "Blitz",
+            role = "Duelist",
+            teamId = 2,
+            matchesPlayed = 18,
+            wins = 14,
+            rating = 1.42
+        )
+
+        val player5 = Player(
+            playerName = "Daniel Smith",
+            gamerTag = "Shadow",
+            role = "Sentinel",
+            teamId = 2,
+            matchesPlayed = 18,
+            wins = 12,
+            rating = 1.25
+        )
+
+        val player6 = Player(
+            playerName = "Ethan Park",
+            gamerTag = "Ghost",
+            role = "Controller",
+            teamId = 2,
+            matchesPlayed = 18,
+            wins = 11,
+            rating = 1.15
+        )
+
+
+        // T1 (teamId = 3)
+
+        val player7 = Player(
+            playerName = "Min Park",
+            gamerTag = "Kairo",
+            role = "Duelist",
+            teamId = 3,
+            matchesPlayed = 22,
+            wins = 17,
+            rating = 1.48
+        )
+
+        val player8 = Player(
+            playerName = "James Wilson",
+            gamerTag = "Frost",
+            role = "Initiator",
+            teamId = 3,
+            matchesPlayed = 22,
+            wins = 15,
+            rating = 1.29
+        )
+
+        val player9 = Player(
+            playerName = "Oliver Chen",
+            gamerTag = "Nova",
+            role = "Sentinel",
+            teamId = 3,
+            matchesPlayed = 22,
+            wins = 14,
+            rating = 1.22
+        )
+
+
+        // Insert players into database
+
+        db.playerDAO().insertPlayer(player1)
+        db.playerDAO().insertPlayer(player2)
+        db.playerDAO().insertPlayer(player3)
+
+        db.playerDAO().insertPlayer(player4)
+        db.playerDAO().insertPlayer(player5)
+        db.playerDAO().insertPlayer(player6)
+
+        db.playerDAO().insertPlayer(player7)
+        db.playerDAO().insertPlayer(player8)
+        db.playerDAO().insertPlayer(player9)
+    }
+
 
 
     private fun observeMatchData() {

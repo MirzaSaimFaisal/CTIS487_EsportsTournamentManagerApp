@@ -25,4 +25,7 @@ interface TournamentTeamDAO {
 
     @Query("SELECT * FROM tournament_teams WHERE teamId = :teamId")
     fun getTournamentByTeam(teamId: Int) : LiveData<List<TournamentTeam>> // retrieves all tournament registrations for a particular team
+
+    @Query("DELETE FROM tournament_teams WHERE teamId = :teamId")
+    fun unregisterTeamFromAllTournaments(teamId: Int): Int
 }

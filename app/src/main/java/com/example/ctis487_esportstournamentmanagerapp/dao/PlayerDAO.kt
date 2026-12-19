@@ -21,6 +21,9 @@ interface PlayerDAO {
     @Delete
     fun deletePlayer(player: Player) : Int
 
+    @Query("SELECT COUNT(*) FROM players")
+    fun getPlayerCount(): Int
+
     @Query("SELECT * FROM players ORDER BY playerName ASC")
     fun getAllPlayers() : LiveData<List<Player>>
 
@@ -29,4 +32,7 @@ interface PlayerDAO {
 
     @Query("SELECT * FROM players WHERE teamId = :teamId")
     fun getPlayersByTeam(teamId: Int) : LiveData<List<Player>> // only displays players belonging to that specific team
+
+    @Query("UPDATE players SET teamId = NULL WHERE teamId = :teamId")
+    fun removePlayersFromTeam(teamId: Int): Int
 }

@@ -1,6 +1,7 @@
 <resources>
     <string name="main_title">ESPORTS MANAGER</string>
     <string name="matches">Matches</string>
+    <string name="teams">Teams</string>
     <string name="app_name">Esports Manager</string>
 
     <string name="dashboard_heading">Your esports hub.</string>
@@ -16,5 +17,19 @@
     <string name="champions">Your Championship</string>
     <string name="game">Your Game</string>
     <string name="register">%1$d/%2$d Teams Registered</string>
+    <string name="addTeam">Add a Team</string>
+    <string name="teams_subtitle">Manage your registered teams</string>
+    <string name="team_players">Players</string>
+    <string name="team_trophies">Trophies</string>
+    <string name="ranking">World Ranking: #</string>
+    <string name="team_details">Team Details</string>
+    <string name="team_name">Team Name</string>
+    <string name="region">Region</string>
+    <string name="player_photo">Player Photo</string>
+    <string name="back">Back</string>
 
+    <string name="delete_team">Delete Team</string>
+    <string name="delete_team_title">Delete this team?</string>
+    <string name="delete_team_message">This will unregister the team from tournaments and make its players free agents. Previous match records will be preserved.</string>
+    <string name="team_deleted">Team deleted successfully!</string>
 </resources>

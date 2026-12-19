@@ -71,11 +71,11 @@ class MatchAdapter (
 
         val teamAName = teams.find {
             it.teamId == match.teamAId
-        }?.teamName ?: "TBD"
+        }?.teamName ?: if (match.teamAId == 0) "TBD" else "Former team"
 
         val teamBName = teams.find {
             it.teamId == match.teamBId
-        }?.teamName ?: "TBD"
+        }?.teamName ?: if (match.teamBId == 0) "TBD" else "Former team"
 
         if (holder is UpcomingMatchViewHolder) {
             holder.bind(match, teamAName, teamBName)

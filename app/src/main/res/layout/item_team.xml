@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/HubItemCard">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="6dp">
+
+        <TextView
+            android:id="@+id/tvTeamName"
+            style="@style/HubItemTitle"
+            android:gravity="center"
+            tools:text="@string/team_name" />
+
+        <TextView
+            android:id="@+id/tvTeamGame"
+            style="@style/HubItemSubtitle"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:textColor="@color/accent_gold"
+            tools:text="@string/game" />
+
+        <TextView
+            android:id="@+id/tvTeamRegion"
+            style="@style/HubItemSubtitle"
+            android:layout_marginTop="2dp"
+            android:gravity="center"
+            tools:text="@string/region" />
+
+        <TextView
+            android:id="@+id/tvTeamRecord"
+            style="@style/HubItemSubtitle"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            tools:text="15 Wins · 3 Losses"/>
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>
