@@ -13,5 +13,6 @@ data class Team (
     val game : String = "",
     val region : String? = null, // Not every team necessarily has a region specified hence can be null
     val wins: Int = 0,
-    val losses: Int = 0
+    val losses: Int = 0,
+    val img: String = ""
 )
