@@ -25,4 +25,7 @@ interface TeamDAO {
 
     @Query("SELECT * FROM teams WHERE teamId = :id") // retrieves the team whose ID matches the parameter id
     fun getTeamById(id: Int) : Team?
+
+    @Query("SELECT COUNT(*) FROM teams")
+    fun getTeamCount(): Int
 }

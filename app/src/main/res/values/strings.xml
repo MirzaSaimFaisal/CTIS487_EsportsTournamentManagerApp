@@ -15,6 +15,6 @@
     <string name="vs">VS</string>
     <string name="champions">Your Championship</string>
     <string name="game">Your Game</string>
-    <string name="register"># Teams Registered</string>
+    <string name="register">%1$d/%2$d Teams Registered</string>
 
 </resources>

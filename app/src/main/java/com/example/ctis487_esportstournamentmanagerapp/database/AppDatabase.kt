@@ -15,7 +15,8 @@ import com.example.ctis487_esportstournamentmanagerapp.dao.*
         Match::class,
         TournamentTeam::class
     ],
-    version = 1
+    version = 2,
+    exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
 
@@ -32,7 +33,7 @@ abstract class AppDatabase : RoomDatabase() {
             if (DB == null) {
 
                 DB = Room.databaseBuilder( // creates our database
-                    context.applicationContext,
+                    context,
                     AppDatabase::class.java, // the database class
                     "EsportManagerDB" // the database name
                 )
