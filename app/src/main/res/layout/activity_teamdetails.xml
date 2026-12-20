@@ -146,25 +146,4 @@
         android:background="@color/panel_background"
         android:padding="4dp" />
 
-
-    <!-- UPCOMING AND COMPLETED MATCHES -->
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:padding="6dp"
-        android:text="@string/matches"
-        android:textColor="@color/accent_gold"
-        android:textSize="18sp"
-        android:textStyle="bold" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recyclerTeamMatches"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:background="@color/panel_background"
-        android:padding="4dp"/>
-
 </LinearLayout>
