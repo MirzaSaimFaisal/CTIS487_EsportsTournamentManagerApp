@@ -20,11 +20,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.content.ContextCompat
-import com.example.ctis487_esportstournamentmanagerapp.adapter.MatchAdapter
-import com.example.ctis487_esportstournamentmanagerapp.data.Match
 import com.example.ctis487_esportstournamentmanagerapp.data.Team
 import com.example.ctis487_esportstournamentmanagerapp.databinding.DialogAddTeamsBinding
-import com.example.ctis487_esportstournamentmanagerapp.databinding.DialogTournamentDetailBinding
 
 class TournamentActivity : AppCompatActivity() {
 
@@ -35,7 +32,6 @@ class TournamentActivity : AppCompatActivity() {
     private var tournaments = ArrayList<Tournament>()
     private var tournamentTeams = ArrayList<TournamentTeam>()
     private var teams = ArrayList<Team>()
-    private var matches = ArrayList<Match>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -47,13 +43,9 @@ class TournamentActivity : AppCompatActivity() {
 
         binding.toolbar.setNavigationOnClickListener { finish() }
 
-        tournamentAdapter = TournamentAdapter(
-            this,
-            arrayListOf(),
-            onTournamentClick = { showTournamentDialog(it) },
-            onAddTeamsClick = { showAddTeamsDialog(it) }
-        )
-
+        tournamentAdapter = TournamentAdapter(this, arrayListOf()) { tournament ->
+            showAddTeamsDialog(tournament)
+        }
         binding.recyclerTournaments.layoutManager = LinearLayoutManager(this)
         binding.recyclerTournaments.adapter = tournamentAdapter
 
@@ -161,10 +153,6 @@ class TournamentActivity : AppCompatActivity() {
         db.teamDAO().getAllTeams().observe(this) { list ->
             teams = ArrayList(list)
         }
-
-        db.matchDAO().getAllMatches().observe(this) { list ->
-            matches = ArrayList(list)
-        }
     }
 
     private fun showAddTeamsDialog(tournament: Tournament) {
@@ -215,34 +203,6 @@ class TournamentActivity : AppCompatActivity() {
             toast("${selected.size} team(s) added")
             dialog.dismiss()   // the card's team count updates through LiveData
         }
-
-        dialog.show()
-    }
-
-    private fun showTournamentDialog(tournament: Tournament) {
-        val d = DialogTournamentDetailBinding.inflate(layoutInflater)
-
-        val registered = tournamentTeams.count { it.tournamentId == tournament.tournamentId }
-        d.tvDetailTitle.text = tournament.tournamentName
-        d.tvDetailInfo.text =
-            "${tournament.game} • ${tournament.format} • $registered/${tournament.maxTeams} teams"
-
-        val tournamentMatches = matches.filter { it.tournamentId == tournament.tournamentId }
-
-        val matchAdapter = MatchAdapter(this, ArrayList())
-        d.recyclerTournamentMatches.layoutManager = LinearLayoutManager(this)
-        d.recyclerTournamentMatches.adapter = matchAdapter
-        matchAdapter.updateData(tournamentMatches, teams)
-
-        if (tournamentMatches.isEmpty()) {
-            d.tvNoMatches.visibility = View.VISIBLE
-            d.recyclerTournamentMatches.visibility = View.GONE
-        }
-
-        val dialog = AlertDialog.Builder(this).setView(d.root).create()
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-
-        d.btnClose.setOnClickListener { dialog.dismiss() }
 
         dialog.show()
     }

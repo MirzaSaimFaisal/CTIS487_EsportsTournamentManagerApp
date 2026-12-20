@@ -22,7 +22,6 @@ import androidx.core.content.ContextCompat
 import java.util.Calendar
 import com.example.ctis487_esportstournamentmanagerapp.data.TournamentTeam
 import com.example.ctis487_esportstournamentmanagerapp.databinding.DialogAddMatchBinding
-import com.example.ctis487_esportstournamentmanagerapp.databinding.DialogSetResultBinding
 
 class MatchActivity : AppCompatActivity() {
 
@@ -36,8 +35,6 @@ class MatchActivity : AppCompatActivity() {
     private var matches = ArrayList<Match>()
     private var teams = ArrayList<Team>()
     private var tournaments = ArrayList<Tournament>()
-
-    private var selectedMatch: Match? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,10 +58,6 @@ class MatchActivity : AppCompatActivity() {
         binding.recyclerPlayersB.adapter = playersAdapterB
 
         binding.btnAddMatch.setOnClickListener { showAddMatchDialog() }
-
-        binding.btnSetResult.setOnClickListener {
-            selectedMatch?.let { showResultDialog(it) }
-        }
 
         observeData()
     }
@@ -167,11 +160,6 @@ class MatchActivity : AppCompatActivity() {
         db.matchDAO().getAllMatches().observe(this) { list ->
             matches = ArrayList(list)
             matchAdapter.updateData(matches, teams)
-
-            // keep showing the same match, using fresh data
-            selectedMatch?.let { current ->
-                matches.firstOrNull { it.matchId == current.matchId }?.let { showMatchDetail(it) }
-            }
         }
 
         db.teamDAO().getAllTeams().observe(this) { list ->
@@ -212,49 +200,5 @@ class MatchActivity : AppCompatActivity() {
         playersAdapterB.updateData(
             players.filter { it.teamId == match.teamBId }.take(5)
         )
-
-        selectedMatch = match
-        binding.btnSetResult.visibility =
-            if (match.status == "Completed") View.GONE else View.VISIBLE
-    }
-
-    private fun showResultDialog(match: Match) {
-        val d = DialogSetResultBinding.inflate(layoutInflater)
-        d.tvTeamALabel.text = teamName(match.teamAId)
-        d.tvTeamBLabel.text = teamName(match.teamBId)
-
-        val dialog = AlertDialog.Builder(this).setView(d.root).create()
-        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-
-        d.btnCancel.setOnClickListener { dialog.dismiss() }
-
-        d.btnSave.setOnClickListener {
-            val a = d.etScoreA.text.toString().toIntOrNull()
-            val b = d.etScoreB.text.toString().toIntOrNull()
-
-            when {
-                a == null || b == null -> {
-                    Toast.makeText(this, "Enter both scores", Toast.LENGTH_SHORT).show()
-                    return@setOnClickListener
-                }
-                a == b -> {
-                    Toast.makeText(this, "A match can't end in a tie", Toast.LENGTH_SHORT).show()
-                    return@setOnClickListener
-                }
-            }
-
-            val updated = match.copy(
-                scoreA = a!!,
-                scoreB = b!!,
-                winnerTeamId = if (a > b) match.teamAId else match.teamBId,
-                status = "Completed"
-            )
-
-            db.matchDAO().updateMatch(updated)
-            showMatchDetail(updated)   // refresh the card; the list updates through LiveData
-            dialog.dismiss()
-        }
-
-        dialog.show()
     }
 }
