@@ -2,6 +2,8 @@ package com.example.ctis487_esportstournamentmanagerapp
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
+import android.view.animation.AnimationUtils
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -35,6 +37,7 @@ class MainActivity : AppCompatActivity() {
 
     private var currentMatches = arrayListOf<Match>()
     private var currentTeams = arrayListOf<Team>()
+
     private var currentTournaments = arrayListOf<Tournament>()
     private var currentTournamentTeams = arrayListOf<TournamentTeam>()
 
@@ -44,16 +47,19 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(bindingMain.root)
 
+        // initialize database and API
+        db = AppDatabase.getDB(this)
+        apiService = ApiClient.getClient().create(ApiService::class.java)
+        //db.clearAllTables()
+
+        // setup RecyclerViews
         bindingMain.recyclerMatches.layoutManager = LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false)
         bindingMain.recyclerTournaments.layoutManager = LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false)
 
-        db = AppDatabase.getDB(this)
-        apiService = ApiClient.getClient().create(ApiService::class.java)
-        db.clearAllTables()
+        // setup card animations
+        setupAnimations()
 
-        insertSampleData()
-        insertSamplePlayers()
-
+        // observe database information
         matchAdapter = MatchAdapter(this, arrayListOf())
         bindingMain.recyclerMatches.adapter = matchAdapter
 
@@ -63,8 +69,11 @@ class MainActivity : AppCompatActivity() {
         bindingMain.recyclerTournaments.adapter = tournamentAdapter
 
         observeTournamentData()
+
+        // schedule background synchronization
         scheduleAllDataSync()
 
+        // navigation -> Teams
         bindingMain.btnManageTeams.setOnClickListener {
 
             val intent = Intent(this, TeamActivity::class.java)
@@ -72,48 +81,131 @@ class MainActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
+        // navigation -> All matches
         bindingMain.tvViewAllMatches.setOnClickListener {
             val intent = Intent(this, MatchActivity::class.java)
             startActivity(intent)
         }
 
+        // fetch data from API
         bindingMain.btnFetchAll.setOnClickListener {
             fetchAll()
         }
     }
 
+    private fun setupAnimations() {
+        bindingMain.recyclerMatches.layoutAnimation =
+            AnimationUtils.loadLayoutAnimation(
+                this,
+                R.anim.layout_fade_in
+            )
+
+        bindingMain.recyclerTournaments.layoutAnimation =
+            AnimationUtils.loadLayoutAnimation(
+                this,
+                R.anim.layout_fade_in
+            )
+    }
+
+    // fetch data from retrofit
     private fun fetchAll() {
-        bindingMain.btnFetchAll.isEnabled = false
+        setFetchLoading(true)
+        //bindingMain.btnFetchAll.isEnabled = false
 
         apiService.getAll().enqueue(object : Callback<AllData> {
+
             override fun onResponse(call: Call<AllData>, response: Response<AllData>) {
-                bindingMain.btnFetchAll.isEnabled = true
+                //bindingMain.btnFetchAll.isEnabled = true
                 val body = response.body()
 
                 if (response.isSuccessful && body != null) {
-                    db.teamDAO().insertTeams(body.teams)
-                    db.playerDAO().insertPlayers(body.players)
-                    db.tournamentDAO().insertTournaments(body.tournaments)
-                    db.matchDAO().insertMatches(body.matches)
-                    body.matches
-                        .flatMap { listOf(
-                            TournamentTeam(it.tournamentId, it.teamAId),
-                            TournamentTeam(it.tournamentId, it.teamBId)
-                        ) }
-                        .distinct()
-                        .forEach { db.tournamentTeamDAO().registerTeam(it) }
+                    try {
+                        db.teamDAO().insertTeams(body.teams)
+                        db.playerDAO().insertPlayers(body.players)
+                        db.tournamentDAO().insertTournaments(body.tournaments)
+                        db.matchDAO().insertMatches(body.matches)
 
+                        /*body.matches
+                            .flatMap {
+                                listOf(
+                                    TournamentTeam(it.tournamentId, it.teamAId),
+                                    TournamentTeam(it.tournamentId, it.teamBId)
+                                )
+                            }
+                            .distinct()
+                            .forEach { db.tournamentTeamDAO().registerTeam(it)
+                        }*/
+                        body.matches
+                            .flatMap { match ->
+                                listOf(match.teamAId, match.teamBId)
+                                    .filter { it > 0 }
+                                    .map { teamId ->
+                                        TournamentTeam(match.tournamentId, teamId)
+                                    }
+                            }
+                            .filter { it.tournamentId > 0 }
+                            .distinct()
+                            .forEach {
+                                db.tournamentTeamDAO().registerTeam(it)
+                            }
+
+                        setFetchLoading(false)
+
+                        Toast.makeText(
+                            this@MainActivity,
+                            "Data fetched successfully!",
+                            Toast.LENGTH_SHORT
+                        ).show()
+
+                    } catch (e: Exception) {
+                        setFetchLoading(false)
+                        showError("Database error: ${e.message}")
+                    }
                     // update your adapters here, e.g. tournamentAdapter.submitList(body.tournaments)
                 } else {
+                    setFetchLoading(false)
                     showError("Failed to fetch data: HTTP ${response.code()}")
+
                 }
             }
 
             override fun onFailure(call: Call<AllData>, t: Throwable) {
-                bindingMain.btnFetchAll.isEnabled = true
+                setFetchLoading(false)
                 showError("Sync failed: ${t.message}")
             }
         })
+    }
+
+    // fetch loading animation
+    private fun setFetchLoading(isLoading: Boolean) {
+        bindingMain.btnFetchAll.isEnabled = !isLoading
+
+        bindingMain.btnFetchAll.animate()
+            .alpha(if (isLoading) 0.6f else 1f)
+            .setDuration(200)
+            .start()
+
+        if (isLoading) {
+
+            bindingMain.progressFetch.visibility = View.VISIBLE
+            bindingMain.progressFetch.alpha = 0f
+
+            bindingMain.progressFetch.animate()
+                .alpha(1f)
+                .setDuration(200)
+                .start()
+
+        } else {
+
+            bindingMain.progressFetch.animate()
+                .alpha(0f)
+                .setDuration(200)
+                .withEndAction {
+
+                    bindingMain.progressFetch.visibility = View.GONE
+                }
+                .start()
+        }
     }
 
     private fun scheduleAllDataSync() {
@@ -136,180 +228,28 @@ class MainActivity : AppCompatActivity() {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 
-    private fun insertSampleData() {
-
-        // Check whether sample data already exists
-        if (db.teamDAO().getTeamCount() > 0) {
-            return
-        }
-
-        // 1. CREATE TEAMS
-
-        val team1 = Team(
-            teamId = 1,
-            teamName = "FURIA",
-            game = "CS2",
-            region = "South America",
-            wins = 12,
-            losses = 3
-        )
-
-        val team2 = Team(
-            teamId = 2,
-            teamName = "MOUZ",
-            game = "CS2",
-            region = "Europe",
-            wins = 9,
-            losses = 4
-        )
-
-        db.teamDAO().insertTeam(team1)
-        db.teamDAO().insertTeam(team2)
-
-
-        // 2. CREATE TOURNAMENT
-
-        val tournament = Tournament(
-            tournamentId = 1,
-            tournamentName = "Bilkent Esports Championship",
-            game = "CS2",
-            format = "Single Elimination",
-            startDate = "2026-12-17",
-            endDate = "2026-12-25",
-            maxTeams = 16,
-            status = "Ongoing"
-        )
-
-        db.tournamentDAO().insertTournament(tournament)
-
-
-        // 3. REGISTER TEAMS
-
-        db.tournamentTeamDAO().registerTeam(TournamentTeam(1, 1))
-        db.tournamentTeamDAO().registerTeam(TournamentTeam(1, 2))
-
-
-        // 4. CREATE THE SINGLE SAMPLE MATCH
-
-        val match1 = Match(
-            matchId = 1,
-            tournamentId = 1,
-            teamAId = 1,
-            teamBId = 2,
-            scoreA = 2,
-            scoreB = 1,
-            winnerTeamId = 1,
-            round = "Major - BO3",
-            matchDate = "2026-12-18",
-            status = "Completed"
-        )
-
-        db.matchDAO().insertMatch(match1)
-    }
-
-
-    private fun insertSamplePlayers() {
-
-        // Prevent duplicate sample players
-        if (db.playerDAO().getPlayerCount() > 0) {
-            return
-        }
-
-        // TEAM LIQUID (teamId = 1)
-
-        val player1 = Player(
-            playerName = "Alex Carter",
-            gamerTag = "Aero",
-            role = "Duelist",
-            teamId = 1,
-            matchesPlayed = 20,
-            wins = 15,
-            rating = 1.35
-        )
-
-        val player2 = Player(
-            playerName = "Ryan Lee",
-            gamerTag = "Vex",
-            role = "Controller",
-            teamId = 1,
-            matchesPlayed = 20,
-            wins = 13,
-            rating = 1.21
-        )
-
-        val player3 = Player(
-            playerName = "Noah Kim",
-            gamerTag = "Pulse",
-            role = "Initiator",
-            teamId = 1,
-            matchesPlayed = 20,
-            wins = 12,
-            rating = 1.18
-        )
-
-
-        // FNATIC (teamId = 2)
-
-        val player4 = Player(
-            playerName = "Luca Rossi",
-            gamerTag = "Blitz",
-            role = "Duelist",
-            teamId = 2,
-            matchesPlayed = 18,
-            wins = 14,
-            rating = 1.42
-        )
-
-        val player5 = Player(
-            playerName = "Daniel Smith",
-            gamerTag = "Shadow",
-            role = "Sentinel",
-            teamId = 2,
-            matchesPlayed = 18,
-            wins = 12,
-            rating = 1.25
-        )
-
-        val player6 = Player(
-            playerName = "Ethan Park",
-            gamerTag = "Ghost",
-            role = "Controller",
-            teamId = 2,
-            matchesPlayed = 18,
-            wins = 11,
-            rating = 1.15
-        )
-
-
-        // T1 (teamId = 3)
-
-
-
-        // Insert players into database
-
-        db.playerDAO().insertPlayer(player1)
-        db.playerDAO().insertPlayer(player2)
-        db.playerDAO().insertPlayer(player3)
-
-        db.playerDAO().insertPlayer(player4)
-        db.playerDAO().insertPlayer(player5)
-        db.playerDAO().insertPlayer(player6)
-
-    }
-
-
-
     private fun observeMatchData() {
         db.matchDAO().getAllMatches().observe(this) { matches ->
-            currentMatches = ArrayList()
-            if (matches.isNotEmpty()) {
+            //currentMatches = ArrayList()
+            currentMatches.clear()
+            /*if (matches.isNotEmpty()) {
                 currentMatches.add(matches[0])
+            }*/
+            val featuredMatch =
+                matches.firstOrNull { it.status == "Live" }
+                    ?: matches.firstOrNull { it.status == "Upcoming" }
+                    ?: matches.firstOrNull()
+
+            if (featuredMatch != null) {
+                currentMatches.add(featuredMatch)
             }
 
             matchAdapter.updateData(
                 currentMatches,
                 currentTeams
             )
+            // start card animation after data arrives
+            bindingMain.recyclerMatches.scheduleLayoutAnimation()
         }
 
         db.teamDAO().getAllTeams().observe(this) { teams ->
@@ -319,10 +259,10 @@ class MainActivity : AppCompatActivity() {
                 currentMatches,
                 currentTeams
             )
+
+            bindingMain.recyclerMatches.scheduleLayoutAnimation()
         }
     }
-
-
 
     private fun observeTournamentData() {
         db.tournamentDAO().getAllTournaments().observe(this) { tournaments ->
@@ -332,6 +272,7 @@ class MainActivity : AppCompatActivity() {
                 currentTournaments,
                 currentTournamentTeams
             )
+            bindingMain.recyclerTournaments.scheduleLayoutAnimation()
         }
 
         db.tournamentTeamDAO().getAllTournamentTeams().observe(this) { tournamentTeams ->
@@ -341,6 +282,7 @@ class MainActivity : AppCompatActivity() {
                 currentTournaments,
                 currentTournamentTeams
             )
+            bindingMain.recyclerTournaments.scheduleLayoutAnimation()
         }
     }
 }
