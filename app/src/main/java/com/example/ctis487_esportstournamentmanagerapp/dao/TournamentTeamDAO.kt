@@ -28,4 +28,7 @@ interface TournamentTeamDAO {
 
     @Query("DELETE FROM tournament_teams WHERE teamId = :teamId")
     fun unregisterTeamFromAllTournaments(teamId: Int): Int
+
+    @Query("DELETE FROM tournament_teams WHERE tournamentId = :tournamentId")
+    fun unregisterAllTeamsFromTournament(tournamentId: Int): Int
 }

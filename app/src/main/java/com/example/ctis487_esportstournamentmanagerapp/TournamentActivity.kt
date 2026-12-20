@@ -22,6 +22,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.example.ctis487_esportstournamentmanagerapp.data.Team
 import com.example.ctis487_esportstournamentmanagerapp.databinding.DialogAddTeamsBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class TournamentActivity : AppCompatActivity() {
 
@@ -43,9 +44,21 @@ class TournamentActivity : AppCompatActivity() {
 
         binding.toolbar.setNavigationOnClickListener { finish() }
 
+        /*
         tournamentAdapter = TournamentAdapter(this, arrayListOf()) { tournament ->
             showAddTeamsDialog(tournament)
-        }
+        }*/
+        tournamentAdapter = TournamentAdapter(
+            this,
+            arrayListOf(),
+            onTournamentClick = { tournament ->
+                showAddTeamsDialog(tournament)
+            },
+            onSwipeDelete = { tournament, itemView ->
+                showDeleteConfirmation(tournament, itemView)
+            }
+        )
+
         binding.recyclerTournaments.layoutManager = LinearLayoutManager(this)
         binding.recyclerTournaments.adapter = tournamentAdapter
 
@@ -205,5 +218,44 @@ class TournamentActivity : AppCompatActivity() {
         }
 
         dialog.show()
+    }
+
+    private fun showDeleteConfirmation(
+        tournament: Tournament,
+        itemView: View
+    ) {
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Delete Tournament?")
+            .setMessage("Are you sure you want to delete ${tournament.tournamentName}?")
+            .setPositiveButton("Delete") { _, _ ->
+
+                // Remove tournament registrations
+                db.tournamentTeamDAO()
+                    .unregisterAllTeamsFromTournament(tournament.tournamentId)
+
+                // Remove tournament matches
+                db.matchDAO()
+                    .deleteMatchesByTournament(tournament.tournamentId)
+
+                // Delete tournament
+                db.tournamentDAO().deleteTournament(tournament)
+            }
+            .setNegativeButton("Cancel") { _, _ ->
+                restoreTournamentCard(itemView)
+            }
+            .setOnCancelListener {
+                restoreTournamentCard(itemView)
+            }
+            .show()
+    }
+
+    private fun restoreTournamentCard(itemView: View) {
+
+        itemView.animate()
+            .translationX(0f)
+            .alpha(1f)
+            .setDuration(200)
+            .start()
     }
 }

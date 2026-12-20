@@ -35,4 +35,7 @@ interface MatchDAO {
 
     @Query("SELECT * FROM matches WHERE status = :status")
     fun getMatchesByStatus(status: String) : LiveData<List<Match>> // only gets matches from that status -> "Upcoming", "Live", or "Completed"
+
+    @Query("DELETE FROM matches WHERE tournamentId = :tournamentId")
+    fun deleteMatchesByTournament(tournamentId: Int): Int
 }

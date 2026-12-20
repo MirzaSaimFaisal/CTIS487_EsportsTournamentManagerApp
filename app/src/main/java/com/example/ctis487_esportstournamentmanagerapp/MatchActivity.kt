@@ -22,6 +22,7 @@ import androidx.core.content.ContextCompat
 import java.util.Calendar
 import com.example.ctis487_esportstournamentmanagerapp.data.TournamentTeam
 import com.example.ctis487_esportstournamentmanagerapp.databinding.DialogAddMatchBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class MatchActivity : AppCompatActivity() {
 
@@ -46,7 +47,13 @@ class MatchActivity : AppCompatActivity() {
 
         binding.toolbar.setNavigationOnClickListener { finish() }
 
-        matchAdapter = MatchAdapter(this, ArrayList())
+        matchAdapter = MatchAdapter(
+            this,
+            ArrayList(),
+            onSwipeDelete = { match, itemView ->
+                showDeleteConfirmation(match, itemView)
+            }
+        )
         binding.recyclerMatches.layoutManager = LinearLayoutManager(this)
         binding.recyclerMatches.adapter = matchAdapter
 
@@ -200,5 +207,37 @@ class MatchActivity : AppCompatActivity() {
         playersAdapterB.updateData(
             players.filter { it.teamId == match.teamBId }.take(5)
         )
+    }
+
+    private fun showDeleteConfirmation(match: Match, itemView: View) {
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Delete Match?")
+            .setMessage("Are you sure you want to delete this match?")
+            .setPositiveButton("Delete") { _, _ ->
+
+                db.matchDAO().deleteMatch(match)
+
+                Toast.makeText(
+                    this,
+                    "Match deleted",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+            .setNegativeButton("Cancel") { _, _ ->
+                restoreMatchCard(itemView)
+            }
+            .setOnCancelListener {
+                restoreMatchCard(itemView)
+            }
+            .show()
+    }
+
+    private fun restoreMatchCard(itemView: View) {
+        itemView.animate()
+            .translationX(0f)
+            .alpha(1f)
+            .setDuration(200)
+            .start()
     }
 }

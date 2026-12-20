@@ -2,14 +2,14 @@ package com.example.ctis487_esportstournamentmanagerapp
 
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
+import android.view.View
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.ctis487_esportstournamentmanagerapp.adapter.TeamAdapter
+import com.example.ctis487_esportstournamentmanagerapp.data.Team
 import com.example.ctis487_esportstournamentmanagerapp.database.AppDatabase
 import com.example.ctis487_esportstournamentmanagerapp.databinding.ActivityTeamsBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class TeamActivity : AppCompatActivity() {
 
@@ -26,7 +26,10 @@ class TeamActivity : AppCompatActivity() {
         db = AppDatabase.getDB(this)
 
         // setting up RecyclerView
-        teamAdapter = TeamAdapter(this, arrayListOf())
+        //teamAdapter = TeamAdapter(this, arrayListOf())
+        teamAdapter = TeamAdapter(this, arrayListOf()) { team, itemView ->
+            showDeleteConfirmation(team, itemView)
+        }
 
         binding.recyclerTeams.layoutManager = LinearLayoutManager(this)
         binding.recyclerTeams.adapter = teamAdapter
@@ -45,5 +48,40 @@ class TeamActivity : AppCompatActivity() {
         binding.btnBack.setOnClickListener {
             finish()
         }
+    }
+
+    private fun showDeleteConfirmation(team: Team, itemView: View) {
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Delete Team?")
+            .setMessage("Are you sure you want to delete ${team.teamName}?")
+            .setPositiveButton("Delete") { _, _ ->
+
+                // Remove player assignments
+                db.playerDAO().removePlayersFromTeam(team.teamId)
+
+                // Remove tournament registrations
+                db.tournamentTeamDAO()
+                    .unregisterTeamFromAllTournaments(team.teamId)
+
+                // Delete team
+                db.teamDAO().deleteTeam(team)
+            }
+            .setNegativeButton("Cancel") { _, _ ->
+                restoreTeamCard(itemView)
+            }
+            .setOnCancelListener {
+                restoreTeamCard(itemView)
+            }
+            .show()
+    }
+
+    private fun restoreTeamCard(itemView: View) {
+
+        itemView.animate()
+            .translationX(0f)
+            .alpha(1f)
+            .setDuration(200)
+            .start()
     }
 }
