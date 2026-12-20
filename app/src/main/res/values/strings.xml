@@ -32,4 +32,16 @@
     <string name="delete_team_title">Delete this team?</string>
     <string name="delete_team_message">This will unregister the team from tournaments and make its players free agents. Previous match records will be preserved.</string>
     <string name="team_deleted">Team deleted successfully!</string>
+    <string name="match_details">Match Details</string>
+    <string name="save_match">Save Match</string>
+    <string name="show_or_hide_players">Show or hide players</string>
+    <string name="match_statistics">Match Statistics</string>
+    <string name="kills">Kills</string>
+    <string name="adr">ADR</string>
+    <string name="kast">KAST</string>
+    <string name="fetch_matches">Fetch Matches</string>
+    <string name="match_hint">Tap "Fetch Matches" to load this match. Tap the match card to show or hide the rosters.</string>
+    <string name="match_subtitle">Fetch the latest fixtures and results</string>
+    <string name="selected_match">Selected match</string>
+    <string name="all_matches">All matches</string>
 </resources>

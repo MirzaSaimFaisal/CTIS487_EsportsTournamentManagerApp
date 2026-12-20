@@ -5,13 +5,18 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     style="@style/HubItemCard"
-    app:cardBackgroundColor="@color/upcoming_background">
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="14dp"
+    app:cardBackgroundColor="@color/upcoming_background"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="0dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="6dp">
+        android:padding="18dp">
 
         <TextView
             android:id="@+id/tvMatchStatus"
@@ -23,6 +28,7 @@
         <TextView
             android:id="@+id/tvMatchEvent"
             style="@style/HubItemSubtitle"
+            android:layout_marginTop="2dp"
             tools:text="Major - BO3"/>
 
         <LinearLayout
@@ -30,9 +36,8 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="8dp">
-
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="14dp">
 
             <!-- TEAM A -->
 
@@ -45,8 +50,8 @@
 
                 <ImageView
                     android:id="@+id/imgTeamA"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
                     android:scaleType="fitCenter"
                     android:contentDescription="@string/team_logo"
                     tools:src="@android:drawable/ic_menu_gallery"/>
@@ -54,21 +59,21 @@
                 <TextView
                     android:id="@+id/tvTeamAName"
                     style="@style/HubItemTitle"
+                    android:layout_marginTop="6dp"
                     android:gravity="center"
-                    android:textSize="12sp"
+                    android:textSize="13sp"
                     tools:text="Vitality"/>
 
             </LinearLayout>
 
-
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginHorizontal="8dp"
                 android:text="@string/vs"
                 android:textColor="@color/accent_gold"
                 android:textStyle="bold"
-                android:textSize="11sp"/>
-
+                android:textSize="12sp"/>
 
             <!-- TEAM B -->
 
@@ -81,8 +86,8 @@
 
                 <ImageView
                     android:id="@+id/imgTeamB"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
                     android:scaleType="fitCenter"
                     android:contentDescription="@string/team_logo"
                     tools:src="@android:drawable/ic_menu_gallery"/>
@@ -90,8 +95,9 @@
                 <TextView
                     android:id="@+id/tvTeamBName"
                     style="@style/HubItemTitle"
+                    android:layout_marginTop="6dp"
                     android:gravity="center"
-                    android:textSize="12sp"
+                    android:textSize="13sp"
                     tools:text="Spirit"/>
 
             </LinearLayout>

@@ -67,5 +67,9 @@ dependencies {
     implementation("androidx.room:room-ktx:$room_version")
     kapt ("androidx.room:room-compiler:$room_version")
 
-    //worker library
-    implementation("androidx.work:work-runtime-ktx:2.10.5")}
+    //Worker library
+    implementation("androidx.work:work-runtime-ktx:2.10.5")
+
+    //Glide
+    implementation("com.github.bumptech.glide:glide:4.16.0")
+}

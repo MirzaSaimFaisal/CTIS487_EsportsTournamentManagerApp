@@ -14,6 +14,9 @@ interface TeamDAO {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertTeam(team: Team)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun insertTeams(teams: List<Team>)
+
     @Update
     fun update(team: Team) : Int
 

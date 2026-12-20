@@ -15,6 +15,9 @@ interface MatchDAO {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertMatch(match: Match)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun insertMatches(matches: List<Match>)
+
     @Update
     fun updateMatch(match: Match) : Int
 

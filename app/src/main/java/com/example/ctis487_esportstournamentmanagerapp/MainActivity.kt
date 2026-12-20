@@ -55,6 +55,11 @@ class MainActivity : AppCompatActivity() {
 
             startActivity(intent)
         }
+
+        bindingMain.tvViewAllMatches.setOnClickListener {
+            val intent = Intent(this, MatchActivity::class.java)
+            startActivity(intent)
+        }
     }
 
 
@@ -69,34 +74,24 @@ class MainActivity : AppCompatActivity() {
 
         val team1 = Team(
             teamId = 1,
-            teamName = "Team Liquid",
-            game = "Valorant",
-            region = "Europe",
+            teamName = "FURIA",
+            game = "CS2",
+            region = "South America",
             wins = 12,
             losses = 3
         )
 
         val team2 = Team(
             teamId = 2,
-            teamName = "Fnatic",
-            game = "Valorant",
+            teamName = "MOUZ",
+            game = "CS2",
             region = "Europe",
             wins = 9,
             losses = 4
         )
 
-        val team3 = Team(
-            teamId = 3,
-            teamName = "T1",
-            game = "Valorant",
-            region = "Asia",
-            wins = 15,
-            losses = 2
-        )
-
         db.teamDAO().insertTeam(team1)
         db.teamDAO().insertTeam(team2)
-        db.teamDAO().insertTeam(team3)
 
 
         // 2. CREATE TOURNAMENT
@@ -104,7 +99,7 @@ class MainActivity : AppCompatActivity() {
         val tournament = Tournament(
             tournamentId = 1,
             tournamentName = "Bilkent Esports Championship",
-            game = "Valorant",
+            game = "CS2",
             format = "Single Elimination",
             startDate = "2026-12-17",
             endDate = "2026-12-25",
@@ -117,20 +112,11 @@ class MainActivity : AppCompatActivity() {
 
         // 3. REGISTER TEAMS
 
-        db.tournamentTeamDAO().registerTeam(
-            TournamentTeam(1, 1)
-        )
-
-        db.tournamentTeamDAO().registerTeam(
-            TournamentTeam(1, 2)
-        )
-
-        db.tournamentTeamDAO().registerTeam(
-            TournamentTeam(1, 3)
-        )
+        db.tournamentTeamDAO().registerTeam(TournamentTeam(1, 1))
+        db.tournamentTeamDAO().registerTeam(TournamentTeam(1, 2))
 
 
-        // 4. CREATE MATCHES
+        // 4. CREATE THE SINGLE SAMPLE MATCH
 
         val match1 = Match(
             matchId = 1,
@@ -140,26 +126,12 @@ class MainActivity : AppCompatActivity() {
             scoreA = 2,
             scoreB = 1,
             winnerTeamId = 1,
-            round = "Semi-final",
+            round = "Major - BO3",
             matchDate = "2026-12-18",
             status = "Completed"
         )
 
-        val match2 = Match(
-            matchId = 2,
-            tournamentId = 1,
-            teamAId = 1,
-            teamBId = 3,
-            scoreA = 0,
-            scoreB = 0,
-            winnerTeamId = null,
-            round = "Final",
-            matchDate = "2026-12-25",
-            status = "Upcoming"
-        )
-
         db.matchDAO().insertMatch(match1)
-        db.matchDAO().insertMatch(match2)
     }
 
 
@@ -238,35 +210,6 @@ class MainActivity : AppCompatActivity() {
 
         // T1 (teamId = 3)
 
-        val player7 = Player(
-            playerName = "Min Park",
-            gamerTag = "Kairo",
-            role = "Duelist",
-            teamId = 3,
-            matchesPlayed = 22,
-            wins = 17,
-            rating = 1.48
-        )
-
-        val player8 = Player(
-            playerName = "James Wilson",
-            gamerTag = "Frost",
-            role = "Initiator",
-            teamId = 3,
-            matchesPlayed = 22,
-            wins = 15,
-            rating = 1.29
-        )
-
-        val player9 = Player(
-            playerName = "Oliver Chen",
-            gamerTag = "Nova",
-            role = "Sentinel",
-            teamId = 3,
-            matchesPlayed = 22,
-            wins = 14,
-            rating = 1.22
-        )
 
 
         // Insert players into database
@@ -279,16 +222,16 @@ class MainActivity : AppCompatActivity() {
         db.playerDAO().insertPlayer(player5)
         db.playerDAO().insertPlayer(player6)
 
-        db.playerDAO().insertPlayer(player7)
-        db.playerDAO().insertPlayer(player8)
-        db.playerDAO().insertPlayer(player9)
     }
 
 
 
     private fun observeMatchData() {
         db.matchDAO().getAllMatches().observe(this) { matches ->
-            currentMatches = ArrayList(matches)
+            currentMatches = ArrayList()
+            if (matches.isNotEmpty()) {
+                currentMatches.add(matches[0])
+            }
 
             matchAdapter.updateData(
                 currentMatches,

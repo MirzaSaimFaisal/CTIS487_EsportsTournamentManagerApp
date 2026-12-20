@@ -15,6 +15,10 @@ interface PlayerDAO {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertPlayer(player: Player)
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun insertPlayers(list: List<Player>)
+
+
     @Update
     fun updatePlayer(player: Player) : Int
 

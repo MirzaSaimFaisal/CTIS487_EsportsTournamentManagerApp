@@ -2,25 +2,32 @@
 
 <com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    style="@style/HubItemCard">
+    style="@style/HubItemCard"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="14dp"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="0dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="6dp">
+        android:padding="18dp">
 
         <TextView
             android:id="@+id/tvMatchStatus"
             style="@style/HubItemSubtitle"
-            android:text="@string/completed"/>
+            android:text="@string/completed"
+            android:textStyle="bold"/>
 
         <TextView
             android:id="@+id/tvMatchEvent"
             style="@style/HubItemSubtitle"
+            android:layout_marginTop="2dp"
             tools:text="Major - BO3"/>
-
 
         <!-- TEAM A -->
 
@@ -29,12 +36,12 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginTop="8dp">
+            android:layout_marginTop="14dp">
 
             <ImageView
                 android:id="@+id/imgTeamA"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
                 android:scaleType="fitCenter"
                 android:contentDescription="@string/team_logo"
                 tools:src="@android:drawable/ic_menu_gallery"/>
@@ -44,7 +51,7 @@
                 style="@style/HubItemTitle"
                 android:layout_width="0dp"
                 android:layout_weight="1"
-                android:layout_marginStart="5dp"
+                android:layout_marginStart="10dp"
                 tools:text="Vitality"/>
 
             <TextView
@@ -52,12 +59,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="@color/primary_text"
-                android:textSize="18sp"
+                android:textSize="20sp"
                 android:textStyle="bold"
                 tools:text="2"/>
 
         </LinearLayout>
-
 
         <!-- TEAM B -->
 
@@ -66,13 +72,12 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="8dp">
+            android:layout_marginTop="10dp">
 
             <ImageView
                 android:id="@+id/imgTeamB"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
                 android:scaleType="fitCenter"
                 android:contentDescription="@string/team_logo"
                 tools:src="@android:drawable/ic_menu_gallery"/>
@@ -82,7 +87,7 @@
                 style="@style/HubItemTitle"
                 android:layout_width="0dp"
                 android:layout_weight="1"
-                android:layout_marginStart="5dp"
+                android:layout_marginStart="10dp"
                 tools:text="NAVI"/>
 
             <TextView
@@ -90,7 +95,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="@color/primary_text"
-                android:textSize="18sp"
+                android:textSize="20sp"
                 android:textStyle="bold"
                 tools:text="1"/>
 
@@ -99,12 +104,14 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
+            android:layout_marginTop="14dp"
+            android:alpha="0.3"
             android:background="@color/secondary_text"/>
 
         <TextView
             android:id="@+id/tvMatchDate"
             style="@style/HubItemSubtitle"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="12dp"
             tools:text="December 16"/>
 
         <TextView
