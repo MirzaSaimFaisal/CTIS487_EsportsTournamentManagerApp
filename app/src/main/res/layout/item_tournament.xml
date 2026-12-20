@@ -35,7 +35,7 @@
             android:textColor="@color/secondary_text"
             android:textSize="14sp"/>
 
-        <!-- STATUS AND REGISTERED TEAMS -->
+        <!-- STATUS, REGISTERED TEAMS AND ADD TEAMS -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -57,12 +57,31 @@
 
             <TextView
                 android:id="@+id/tvRegisteredTeams"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
+                android:layout_weight="1"
                 android:text="@string/register"
                 android:textColor="@color/secondary_text"
                 android:textSize="13sp"/>
+
+            <Button
+                android:id="@+id/btnAddTeams"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="6dp"
+                android:text="Add teams"
+                android:textAllCaps="false"
+                android:textColor="@color/primary_text"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                app:backgroundTint="@color/accent_red"
+                app:cornerRadius="10dp"/>
 
         </LinearLayout>
     </LinearLayout>
