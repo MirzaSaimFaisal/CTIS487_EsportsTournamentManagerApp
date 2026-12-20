@@ -44,4 +44,9 @@
     <string name="match_subtitle">Fetch the latest fixtures and results</string>
     <string name="selected_match">Selected match</string>
     <string name="all_matches">All matches</string>
+    <string name="delete_player">Delete Player</string>
+    <string name="delete_player_title">Delete this player?</string>
+    <string name="delete_player_message">Are you sure you want to remove this player? This action cannot be undone.</string>
+    <string name="player_deleted">Player deleted successfully!</string>
+
 </resources>
