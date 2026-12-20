@@ -13,6 +13,7 @@ import com.example.ctis487_esportstournamentmanagerapp.databinding.ItemTournamen
 class TournamentAdapter(
     val context: Context,
     val tournaments: ArrayList<Tournament>,
+    private val onSwipeDelete: ((Tournament) -> Unit)? = null,
     private val onTournamentClick: (Tournament) -> Unit,
     private val onAddTeams: ((Tournament) -> Unit)? = null
 ) : RecyclerView.Adapter<TournamentAdapter.TournamentViewHolder>() {
@@ -63,6 +64,9 @@ class TournamentAdapter(
         holder.binding.btnAddTeams.visibility = if (onAddTeams == null) View.GONE else View.VISIBLE
         holder.binding.btnAddTeams.setOnClickListener { onAddTeams?.invoke(tournament) }
         holder.itemView.setOnClickListener { onTournamentClick(tournament) }
+        if (onSwipeDelete != null) {
+            enableSwipeDelete(holder.itemView) { onSwipeDelete(tournament) }
+        }
     }
 
     override fun getItemCount(): Int {

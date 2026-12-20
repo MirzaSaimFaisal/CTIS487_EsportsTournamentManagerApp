@@ -17,7 +17,7 @@ import kotlin.math.abs
 class TeamAdapter(
     private val context: Context,
     private val teams: ArrayList<Team>,
-    private val onSwipeDelete: (Team, View) -> Unit
+    private val onSwipeDelete: (Team) -> Unit
 ) : RecyclerView.Adapter<TeamAdapter.TeamViewHolder>() {
 
     fun updateData(newTeams: List<Team>) { // receives teams from Room
@@ -45,63 +45,13 @@ class TeamAdapter(
         position: Int
     ) {
         val team = teams[position]
-        var isSwiping = false
-
         holder.bind(team)
-
         holder.itemView.setOnClickListener {
-            if (!isSwiping) {
-                val intent = Intent(context, TeamDetailActivity::class.java)
-
-                intent.putExtra("teamId", team.teamId)
-                context.startActivity(intent)
-            }
+            val intent = Intent(context, TeamDetailActivity::class.java)
+            intent.putExtra("teamId", team.teamId)
+            context.startActivity(intent)
         }
-
-        // gestureDetector for each team card
-        val gestureDetector = GestureDetector(
-            context,
-            object : GestureDetector.SimpleOnGestureListener() {
-                override fun onDown(e: MotionEvent): Boolean {
-                    return true
-                }
-
-                override fun onFling(
-                    e1: MotionEvent?,
-                    e2: MotionEvent,
-                    velocityX: Float,
-                    velocityY: Float
-                ): Boolean {
-                    if (e1 != null) {
-                        val distanceX = e1.x - e2.x
-                        val distanceY = abs(e1.y - e2.y)
-
-                        // detect swipe towards left
-                        if (distanceX > 100 && distanceX > distanceY && velocityX < -1000) {
-                            isSwiping = true
-                            holder.itemView.animate()
-                                .translationX(-holder.itemView.width.toFloat())
-                                .alpha(0f)
-                                .setDuration(200)
-                                .withEndAction {
-                                    onSwipeDelete(team, holder.itemView)
-                                    isSwiping = false
-                                }
-                                .start()
-
-                            return true
-                        }
-                    }
-
-                    return false
-                }
-            }
-        )
-
-        holder.itemView.setOnTouchListener { _, event ->
-            gestureDetector.onTouchEvent(event)
-            false
-        }
+        enableSwipeDelete(holder.itemView) { onSwipeDelete(team) }
     }
 
     override fun getItemCount(): Int { // tells RecyclerView how many teams exist
@@ -125,4 +75,24 @@ class TeamAdapter(
             binding.tvTeamRecord.text = "${team.wins} Wins · ${team.losses} Losses"
         }
     }
+}
+
+// Shared by the three management lists. Leave the card in place until Room confirms deletion.
+fun enableSwipeDelete(card: View, onSwipe: () -> Unit) {
+    val detector = GestureDetector(card.context, object : GestureDetector.SimpleOnGestureListener() {
+        override fun onDown(e: MotionEvent): Boolean = true
+
+        override fun onSingleTapUp(e: MotionEvent): Boolean = card.performClick()
+
+        override fun onFling(start: MotionEvent?, end: MotionEvent, vx: Float, vy: Float): Boolean {
+            if (start == null) return false
+            val distance = start.x - end.x
+            if (distance > card.width / 4 && distance > abs(start.y - end.y) && vx < 0) {
+                onSwipe()
+                return true
+            }
+            return false
+        }
+    })
+    card.setOnTouchListener { _, event -> detector.onTouchEvent(event) }
 }

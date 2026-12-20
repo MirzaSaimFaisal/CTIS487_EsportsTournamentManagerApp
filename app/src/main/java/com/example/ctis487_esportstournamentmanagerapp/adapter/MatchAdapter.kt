@@ -13,6 +13,7 @@ import com.example.ctis487_esportstournamentmanagerapp.databinding.ItemMatchUpco
 class MatchAdapter(
     val context: Context,
     val matches: ArrayList<Match>,
+    private val onSwipeDelete: ((Match) -> Unit)? = null,
     private val onMatchClick: (Match) -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
@@ -69,6 +70,9 @@ class MatchAdapter(
         }
 
         holder.itemView.setOnClickListener { onMatchClick(match) }
+        if (onSwipeDelete != null) {
+            enableSwipeDelete(holder.itemView) { onSwipeDelete(match) }
+        }
     }
 
     override fun getItemCount(): Int {

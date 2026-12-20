@@ -47,6 +47,7 @@ class TournamentActivity : AppCompatActivity() {
 
         tournamentAdapter = TournamentAdapter(
             this, arrayListOf(),
+            onSwipeDelete = { confirmDeleteTournament(it) },
             onTournamentClick = { showTournamentDetail(it) },
             onAddTeams = { showAddTeamsDialog(it) }
         )
@@ -63,6 +64,15 @@ class TournamentActivity : AppCompatActivity() {
             val tournament = db.tournamentDAO().getTournamentById(id)
             if (tournament != null) showTournamentDetail(tournament)
         }
+    }
+
+    private fun confirmDeleteTournament(tournament: Tournament) {
+        AlertDialog.Builder(this)
+            .setTitle("Delete tournament?")
+            .setMessage("Delete ${tournament.tournamentName} and all its matches and registrations? Teams and players will be kept.")
+            .setPositiveButton("Delete") { _, _ -> db.deleteTournament(this, tournament) }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun showTournamentDetail(tournament: Tournament) {

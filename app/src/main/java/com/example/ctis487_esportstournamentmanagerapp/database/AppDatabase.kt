@@ -28,15 +28,38 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun matchDAO(): MatchDAO
     abstract fun tournamentTeamDAO(): TournamentTeamDAO
 
+    @Synchronized
     fun deleteTeam(context: Context, team: Team) {
         context.getSharedPreferences("deleted", Context.MODE_PRIVATE).edit()
             .putBoolean("team" + team.teamId, true).apply()
-        playerDAO().removePlayersFromTeam(team.teamId)
-        tournamentTeamDAO().unregisterTeamFromAllTournaments(team.teamId)
-        teamDAO().deleteTeam(team)
+        runInTransaction {
+            playerDAO().removePlayersFromTeam(team.teamId)
+            tournamentTeamDAO().unregisterTeamFromAllTournaments(team.teamId)
+            teamDAO().deleteTeam(team)
+        }
+    }
+
+    @Synchronized
+    fun deleteMatch(context: Context, match: Match) {
+        context.getSharedPreferences("deleted", Context.MODE_PRIVATE).edit()
+            .putBoolean("match" + match.matchId, true).apply()
+        matchDAO().deleteMatch(match)
+    }
+
+    @Synchronized
+    fun deleteTournament(context: Context, tournament: Tournament) {
+        val id = tournament.tournamentId
+        context.getSharedPreferences("deleted", Context.MODE_PRIVATE).edit()
+            .putBoolean("tournament" + id, true).apply()
+        runInTransaction {
+            matchDAO().deleteMatchesByTournament(id)
+            tournamentTeamDAO().unregisterAllTeamsFromTournament(id)
+            tournamentDAO().deleteTournament(tournament)
+        }
     }
 
     // Both the Fetch button and the worker use the same API data.
+    @Synchronized
     fun saveData(context: Context, data: AllData) {
         val deleted = context.getSharedPreferences("deleted", Context.MODE_PRIVATE)
         val teams = data.teams.filter { !deleted.getBoolean("team" + it.teamId, false) }
@@ -54,10 +77,15 @@ abstract class AppDatabase : RoomDatabase() {
         for (player in players) {
             if (player.img.isNotBlank()) playerDAO().fillMissingPhoto(player.playerId, player.gamerTag, player.img)
         }
-        tournamentDAO().insertTournaments(data.tournaments)
-        matchDAO().insertMatches(data.matches)
+        val tournaments = data.tournaments.filter { !deleted.getBoolean("tournament" + it.tournamentId, false) }
+        val matches = data.matches.filter {
+            !deleted.getBoolean("match" + it.matchId, false) &&
+                !deleted.getBoolean("tournament" + it.tournamentId, false)
+        }
+        tournamentDAO().insertTournaments(tournaments)
+        matchDAO().insertMatches(matches)
 
-        for (match in data.matches) {
+        for (match in matches) {
             val saved = matchDAO().getMatchById(match.matchId) ?: continue
             if (saved.tournamentId != match.tournamentId || saved.teamAId != match.teamAId ||
                 saved.teamBId != match.teamBId) continue

@@ -51,7 +51,7 @@ class MatchActivity : AppCompatActivity() {
         binding.toolbar.setNavigationOnClickListener { finish() }
 
         selectedId = savedInstanceState?.getInt("matchId") ?: intent.getIntExtra("matchId", 0)
-        matchAdapter = MatchAdapter(this, ArrayList()) { match ->
+        matchAdapter = MatchAdapter(this, ArrayList(), onSwipeDelete = { confirmDeleteMatch(it) }) { match ->
             selectedId = match.matchId
             refreshDetail()
             binding.matchScroll.scrollTo(0, 0)
@@ -69,6 +69,15 @@ class MatchActivity : AppCompatActivity() {
         binding.btnAddMatch.setOnClickListener { showAddMatchDialog() }
 
         observeData()
+    }
+
+    private fun confirmDeleteMatch(match: Match) {
+        AlertDialog.Builder(this)
+            .setTitle("Delete match?")
+            .setMessage("${teamName(match.teamAId)} vs ${teamName(match.teamBId)} - ${match.round}")
+            .setPositiveButton("Delete") { _, _ -> db.deleteMatch(this, match) }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun darkAdapter(items: List<String>): ArrayAdapter<String> {
@@ -215,7 +224,11 @@ class MatchActivity : AppCompatActivity() {
     }
 
     private fun refreshDetail() {
-        val match = matches.find { it.matchId == selectedId } ?: return
+        val match = matches.find { it.matchId == selectedId }
+        if (match == null) {
+            binding.matchHeader.visibility = View.GONE
+            return
+        }
         binding.matchHeader.visibility = View.VISIBLE
         binding.btnSetResult.visibility = if (match.status == "Upcoming") View.VISIBLE else View.GONE
         binding.btnSetResult.setOnClickListener { showResultDialog(match) }
