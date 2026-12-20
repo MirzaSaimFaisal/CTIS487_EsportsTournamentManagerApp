@@ -5,6 +5,6 @@ import retrofit2.Call
 import retrofit2.http.GET
 
 interface ApiService {
-    @GET("b/V3M4G")
+    @GET("b/6LDFT")
     fun getAll(): Call<AllData>
 }
