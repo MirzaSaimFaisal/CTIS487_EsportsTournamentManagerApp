@@ -38,7 +38,7 @@ class MatchAdapter(
         notifyDataSetChanged()
     }
 
-    // Upcoming has no scores; Completed and Live use the card with scores
+    // Upcoming has no scores. Completed and Live use the card with scores
     override fun getItemViewType(position: Int): Int {
         return if (matches[position].status == "Upcoming") {
             TYPE_UPCOMING

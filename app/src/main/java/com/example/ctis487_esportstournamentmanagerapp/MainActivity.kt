@@ -144,17 +144,10 @@ class MainActivity : AppCompatActivity() {
 
         if (isLoading) {
             bindingMain.progressFetch.visibility = View.VISIBLE
-            bindingMain.progressFetch.alpha = 0f
-            bindingMain.progressFetch.animate()
-                .alpha(1f)
-                .setDuration(200)
-                .start()
+            bindingMain.progressFetch.playAnimation()
         } else {
-            bindingMain.progressFetch.animate()
-                .alpha(0f)
-                .setDuration(200)
-                .withEndAction { bindingMain.progressFetch.visibility = View.GONE }
-                .start()
+            bindingMain.progressFetch.cancelAnimation()
+            bindingMain.progressFetch.visibility = View.GONE
         }
     }
 

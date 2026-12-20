@@ -72,4 +72,7 @@ dependencies {
 
     //Glide
     implementation("com.github.bumptech.glide:glide:4.16.0")
+
+    //Lotties (external library) - animation
+    implementation("com.airbnb.android:lottie:6.6.2")
 }
