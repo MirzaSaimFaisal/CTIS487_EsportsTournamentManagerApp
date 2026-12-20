@@ -5,8 +5,8 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.ctis487_esportstournamentmanagerapp.MatchActivity
-import com.example.ctis487_esportstournamentmanagerapp.classes.Match
-import com.example.ctis487_esportstournamentmanagerapp.classes.Team
+import com.example.ctis487_esportstournamentmanagerapp.data.Match
+import com.example.ctis487_esportstournamentmanagerapp.data.Team
 import com.example.ctis487_esportstournamentmanagerapp.databinding.ItemMatchCompletedBinding
 import com.example.ctis487_esportstournamentmanagerapp.databinding.ItemMatchUpcomingBinding
 

@@ -2,27 +2,26 @@ package com.example.ctis487_esportstournamentmanagerapp
 
 import android.os.Bundle
 import android.view.View
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.ctis487_esportstournamentmanagerapp.adapter.MatchAdapter
-import com.example.ctis487_esportstournamentmanagerapp.classes.Match
-import com.example.ctis487_esportstournamentmanagerapp.classes.Team
+import com.example.ctis487_esportstournamentmanagerapp.adapter.MatchPlayerAdapter
+import com.example.ctis487_esportstournamentmanagerapp.adapter.PlayerAdapter
+import com.example.ctis487_esportstournamentmanagerapp.data.Match
+import com.example.ctis487_esportstournamentmanagerapp.data.Team
 import com.example.ctis487_esportstournamentmanagerapp.database.AppDatabase
 import com.example.ctis487_esportstournamentmanagerapp.databinding.ActivityMatchBinding
-import com.example.ctis487_esportstournamentmanagerapp.retrofit.ApiClient
-import com.example.ctis487_esportstournamentmanagerapp.retrofit.ApiService
-import retrofit2.Call
-import retrofit2.Callback
-import retrofit2.Response
 
 class MatchActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMatchBinding
-    private lateinit var apiService: ApiService
     private lateinit var matchAdapter: MatchAdapter
+    private lateinit var playersAdapterA: MatchPlayerAdapter
+    private lateinit var playersAdapterB: MatchPlayerAdapter
     private lateinit var db: AppDatabase
 
+
+    private var matches = ArrayList<Match>()
     private var teams = ArrayList<Team>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,7 +31,6 @@ class MatchActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         db = AppDatabase.getDB(this)
-        apiService = ApiClient.getClient().create(ApiService::class.java)
 
         binding.toolbar.setNavigationOnClickListener { finish() }
 
@@ -40,72 +38,31 @@ class MatchActivity : AppCompatActivity() {
         binding.recyclerMatches.layoutManager = LinearLayoutManager(this)
         binding.recyclerMatches.adapter = matchAdapter
 
-        binding.btnFetchMatches.setOnClickListener {
-            binding.btnFetchMatches.isEnabled = false
-            fetchTeams()
+        playersAdapterA = MatchPlayerAdapter()
+        playersAdapterB = MatchPlayerAdapter()
+        binding.recyclerPlayersA.layoutManager = LinearLayoutManager(this)
+        binding.recyclerPlayersB.layoutManager = LinearLayoutManager(this)
+        binding.recyclerPlayersA.adapter = playersAdapterA
+        binding.recyclerPlayersB.adapter = playersAdapterB
+
+        observeData()
+    }
+
+    private fun observeData() {
+        db.matchDAO().getAllMatches().observe(this) { list ->
+            matches = ArrayList(list)
+            matchAdapter.updateData(matches, teams)
+        }
+
+        db.teamDAO().getAllTeams().observe(this) { list ->
+            teams = ArrayList(list)
+            matchAdapter.updateData(matches, teams)
         }
     }
 
-    // ---------- FETCH: teams -> matches ----------
-
-    private fun fetchTeams() {
-        apiService.getTeams().enqueue(object : Callback<List<Team>> {
-            override fun onResponse(call: Call<List<Team>>, response: Response<List<Team>>) {
-                val body = response.body()
-                if (response.isSuccessful && body != null) {
-                    db.teamDAO().insertTeams(body)
-                    teams = ArrayList(body)
-                    fetchMatches()
-                } else {
-                    showError("Failed to fetch teams")
-                }
-            }
-
-            override fun onFailure(call: Call<List<Team>>, t: Throwable) {
-                showError("Teams: ${t.message}")
-            }
-        })
-    }
-
-    private fun fetchMatches() {
-        apiService.getMatches().enqueue(object : Callback<List<Match>> {
-            override fun onResponse(call: Call<List<Match>>, response: Response<List<Match>>) {
-                val body = response.body()
-                if (response.isSuccessful && body != null) {
-                    db.matchDAO().insertMatches(body)
-
-                    binding.btnFetchMatches.isEnabled = true
-                    binding.tvEmptyHint.visibility = View.GONE
-                    matchAdapter.updateData(body, teams)
-
-                    Toast.makeText(
-                        this@MatchActivity,
-                        "Fetched ${body.size} matches",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                } else {
-                    showError("Failed to fetch matches")
-                }
-            }
-
-            override fun onFailure(call: Call<List<Match>>, t: Throwable) {
-                showError("Matches: ${t.message}")
-            }
-        })
-    }
-
-    private fun showError(message: String) {
-        binding.btnFetchMatches.isEnabled = true
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
-    }
-
-    // ---------- DETAIL CARD (called from MatchAdapter) ----------
-
     private fun teamName(id: Int): String {
         for (team in teams) {
-            if (team.teamId == id) {
-                return team.teamName
-            }
+            if (team.teamId == id) return team.teamName
         }
         return if (id == 0) "TBD" else "Former team"
     }
@@ -116,13 +73,20 @@ class MatchActivity : AppCompatActivity() {
         binding.tvMatchEvent.text = match.round + " • " + match.matchDate
         binding.tvMatchStatus.text = match.status
 
-        if (match.status == "Upcoming") {
-            binding.tvMatchScore.text = "vs"
-        } else {
-            binding.tvMatchScore.text = "${match.scoreA} : ${match.scoreB}"
-        }
+        binding.tvMatchScore.text =
+            if (match.status == "Upcoming") "vs" else "${match.scoreA} : ${match.scoreB}"
 
         binding.tvTeamAName.text = teamName(match.teamAId)
         binding.tvTeamBName.text = teamName(match.teamBId)
+
+        val players = db.playerDAO()
+            .getPlayersByTeams(listOf(match.teamAId, match.teamBId))
+        playersAdapterA.updateData(
+            players.filter { it.teamId == match.teamAId }.take(5)
+        )
+
+        playersAdapterB.updateData(
+            players.filter { it.teamId == match.teamBId }.take(5)
+        )
     }
 }

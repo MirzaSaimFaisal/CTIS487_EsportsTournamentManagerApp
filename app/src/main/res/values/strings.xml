@@ -48,5 +48,5 @@
     <string name="delete_player_title">Delete this player?</string>
     <string name="delete_player_message">Are you sure you want to remove this player? This action cannot be undone.</string>
     <string name="player_deleted">Player deleted successfully!</string>
-
+    <string name="fetch_all_data">Sync</string>
 </resources>

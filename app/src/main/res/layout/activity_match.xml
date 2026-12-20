@@ -33,7 +33,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:padding="12dp">
 
             <!-- PAGE HEADER -->
             <TextView
@@ -44,38 +44,6 @@
                 android:textSize="25sp"
                 android:textStyle="bold"/>
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/match_subtitle"
-                android:textColor="@color/secondary_text"
-                android:textSize="14sp"/>
-
-            <!-- FETCH BUTTON -->
-            <Button
-                android:id="@+id/btnFetchMatches"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="22dp"
-                android:text="@string/fetch_matches"
-                android:textAllCaps="false"
-                android:textColor="@color/primary_text"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                app:backgroundTint="@color/accent_gold"
-                app:cornerRadius="14dp"/>
-
-            <!-- EMPTY HINT -->
-            <TextView
-                android:id="@+id/tvEmptyHint"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="40dp"
-                android:gravity="center"
-                android:text="@string/match_hint"
-                android:textColor="@color/secondary_text"
-                android:textSize="14sp"/>
 
             <!-- DETAIL CARD (shown after tapping a match) -->
             <com.google.android.material.card.MaterialCardView
@@ -185,10 +153,39 @@
                         android:textStyle="bold"
                         tools:text="Completed"/>
 
-                </LinearLayout>
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="16dp"
+                        android:layout_marginBottom="12dp"
+                        android:alpha="0.3"
+                        android:background="@color/secondary_text"/>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/recyclerPlayersA"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:nestedScrollingEnabled="false"
+                            android:overScrollMode="never"/>
+
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/recyclerPlayersB"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:nestedScrollingEnabled="false"
+                            android:overScrollMode="never"/>
+                    </LinearLayout>
+
+                </LinearLayout>   <!-- this one was missing: closes the card's inner vertical layout -->
 
             </com.google.android.material.card.MaterialCardView>
-
             <!-- LIST LABEL -->
             <TextView
                 android:layout_width="match_parent"

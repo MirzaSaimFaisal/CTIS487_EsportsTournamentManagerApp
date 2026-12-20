@@ -2,11 +2,8 @@ package com.example.ctis487_esportstournamentmanagerapp
 
 import android.os.Bundle
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import com.example.ctis487_esportstournamentmanagerapp.classes.Team
+import com.example.ctis487_esportstournamentmanagerapp.data.Team
 import com.example.ctis487_esportstournamentmanagerapp.database.AppDatabase
 import com.example.ctis487_esportstournamentmanagerapp.databinding.ActivityAddTeamBinding
 

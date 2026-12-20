@@ -6,7 +6,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.ctis487_esportstournamentmanagerapp.AddPlayerActivity
-import com.example.ctis487_esportstournamentmanagerapp.classes.Player
+import com.example.ctis487_esportstournamentmanagerapp.data.Player
 import com.example.ctis487_esportstournamentmanagerapp.databinding.ItemPlayerBinding
 
 class PlayerAdapter(

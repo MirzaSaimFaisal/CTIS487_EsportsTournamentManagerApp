@@ -7,7 +7,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
-import com.example.ctis487_esportstournamentmanagerapp.classes.Player
+import com.example.ctis487_esportstournamentmanagerapp.data.Player
 
 @Dao
 interface PlayerDAO {
@@ -36,6 +36,9 @@ interface PlayerDAO {
 
     @Query("SELECT * FROM players WHERE teamId = :teamId")
     fun getPlayersByTeam(teamId: Int) : LiveData<List<Player>> // only displays players belonging to that specific team
+
+    @Query("SELECT * FROM players WHERE teamId IN (:teamIds)")
+    fun getPlayersByTeams(teamIds: List<Int>): List<Player>
 
     @Query("UPDATE players SET teamId = NULL WHERE teamId = :teamId")
     fun removePlayersFromTeam(teamId: Int): Int

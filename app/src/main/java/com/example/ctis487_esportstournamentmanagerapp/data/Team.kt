@@ -1,4 +1,4 @@
-package com.example.ctis487_esportstournamentmanagerapp.classes
+package com.example.ctis487_esportstournamentmanagerapp.data
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey

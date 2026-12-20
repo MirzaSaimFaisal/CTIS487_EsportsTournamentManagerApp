@@ -2,15 +2,27 @@ package com.example.ctis487_esportstournamentmanagerapp
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.work.Constraints
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
 import com.example.ctis487_esportstournamentmanagerapp.adapter.MatchAdapter
 import com.example.ctis487_esportstournamentmanagerapp.adapter.TournamentAdapter
-import com.example.ctis487_esportstournamentmanagerapp.classes.*
+import com.example.ctis487_esportstournamentmanagerapp.data.*
 import com.example.ctis487_esportstournamentmanagerapp.database.AppDatabase
 import com.example.ctis487_esportstournamentmanagerapp.databinding.ActivityMainBinding
+import com.example.ctis487_esportstournamentmanagerapp.retrofit.ApiClient
+import com.example.ctis487_esportstournamentmanagerapp.retrofit.ApiService
+import com.example.ctis487_esportstournamentmanagerapp.workers.AllDataUpdateWorker
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+import java.util.concurrent.TimeUnit
 
 class MainActivity : AppCompatActivity() {
 
@@ -19,6 +31,7 @@ class MainActivity : AppCompatActivity() {
 
     lateinit var matchAdapter: MatchAdapter
     lateinit var tournamentAdapter: TournamentAdapter
+    lateinit var apiService: ApiService
 
     private var currentMatches = arrayListOf<Match>()
     private var currentTeams = arrayListOf<Team>()
@@ -35,6 +48,8 @@ class MainActivity : AppCompatActivity() {
         bindingMain.recyclerTournaments.layoutManager = LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false)
 
         db = AppDatabase.getDB(this)
+        apiService = ApiClient.getClient().create(ApiService::class.java)
+        db.clearAllTables()
 
         insertSampleData()
         insertSamplePlayers()
@@ -48,6 +63,7 @@ class MainActivity : AppCompatActivity() {
         bindingMain.recyclerTournaments.adapter = tournamentAdapter
 
         observeTournamentData()
+        scheduleAllDataSync()
 
         bindingMain.btnManageTeams.setOnClickListener {
 
@@ -60,8 +76,65 @@ class MainActivity : AppCompatActivity() {
             val intent = Intent(this, MatchActivity::class.java)
             startActivity(intent)
         }
+
+        bindingMain.btnFetchAll.setOnClickListener {
+            fetchAll()
+        }
     }
 
+    private fun fetchAll() {
+        bindingMain.btnFetchAll.isEnabled = false
+
+        apiService.getAll().enqueue(object : Callback<AllData> {
+            override fun onResponse(call: Call<AllData>, response: Response<AllData>) {
+                bindingMain.btnFetchAll.isEnabled = true
+                val body = response.body()
+
+                if (response.isSuccessful && body != null) {
+                    db.teamDAO().insertTeams(body.teams)
+                    db.playerDAO().insertPlayers(body.players)
+                    db.tournamentDAO().insertTournaments(body.tournaments)
+                    db.matchDAO().insertMatches(body.matches)
+                    body.matches
+                        .flatMap { listOf(
+                            TournamentTeam(it.tournamentId, it.teamAId),
+                            TournamentTeam(it.tournamentId, it.teamBId)
+                        ) }
+                        .distinct()
+                        .forEach { db.tournamentTeamDAO().registerTeam(it) }
+
+                    // update your adapters here, e.g. tournamentAdapter.submitList(body.tournaments)
+                } else {
+                    showError("Failed to fetch data: HTTP ${response.code()}")
+                }
+            }
+
+            override fun onFailure(call: Call<AllData>, t: Throwable) {
+                bindingMain.btnFetchAll.isEnabled = true
+                showError("Sync failed: ${t.message}")
+            }
+        })
+    }
+
+    private fun scheduleAllDataSync() {
+        val constraints = Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .build()
+
+        val request = PeriodicWorkRequestBuilder<AllDataUpdateWorker>(15, TimeUnit.MINUTES)
+            .setConstraints(constraints)
+            .build()
+
+        WorkManager.getInstance(applicationContext).enqueueUniquePeriodicWork(
+            "all_data_sync",
+            ExistingPeriodicWorkPolicy.KEEP,   // don't create duplicates on every app launch
+            request
+        )
+    }
+
+    private fun showError(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+    }
 
     private fun insertSampleData() {
 
@@ -248,6 +321,8 @@ class MainActivity : AppCompatActivity() {
             )
         }
     }
+
+
 
     private fun observeTournamentData() {
         db.tournamentDAO().getAllTournaments().observe(this) { tournaments ->

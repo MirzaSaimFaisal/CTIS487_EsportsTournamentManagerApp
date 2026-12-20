@@ -6,7 +6,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.ctis487_esportstournamentmanagerapp.TeamDetailActivity
-import com.example.ctis487_esportstournamentmanagerapp.classes.Team
+import com.example.ctis487_esportstournamentmanagerapp.data.Team
 import com.example.ctis487_esportstournamentmanagerapp.databinding.ItemTeamBinding
 
 class TeamAdapter(

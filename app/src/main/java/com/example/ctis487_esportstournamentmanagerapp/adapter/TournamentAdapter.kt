@@ -5,8 +5,8 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.ctis487_esportstournamentmanagerapp.R
-import com.example.ctis487_esportstournamentmanagerapp.classes.Tournament
-import com.example.ctis487_esportstournamentmanagerapp.classes.TournamentTeam
+import com.example.ctis487_esportstournamentmanagerapp.data.Tournament
+import com.example.ctis487_esportstournamentmanagerapp.data.TournamentTeam
 import com.example.ctis487_esportstournamentmanagerapp.databinding.ItemTournamentBinding
 
 class TournamentAdapter(

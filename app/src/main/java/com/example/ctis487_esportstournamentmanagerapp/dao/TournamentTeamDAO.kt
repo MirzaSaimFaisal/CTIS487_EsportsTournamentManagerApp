@@ -6,7 +6,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import com.example.ctis487_esportstournamentmanagerapp.classes.TournamentTeam
+import com.example.ctis487_esportstournamentmanagerapp.data.TournamentTeam
 
 @Dao
 interface TournamentTeamDAO {
