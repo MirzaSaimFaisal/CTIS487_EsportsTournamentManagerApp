@@ -1,6 +1,7 @@
 package com.example.ctis487_esportstournamentmanagerapp.adapter
 
 import android.content.Context
+import com.bumptech.glide.Glide
 import android.content.Intent
 import android.view.GestureDetector
 import android.view.LayoutInflater
@@ -113,6 +114,11 @@ class TeamAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(team: Team) {
+            Glide.with(binding.imgTeamLogo)
+                .load(team.img)
+                .placeholder(android.R.drawable.ic_menu_gallery)
+                .error(android.R.drawable.ic_menu_gallery)
+                .into(binding.imgTeamLogo)
             binding.tvTeamName.text = team.teamName
             binding.tvTeamGame.text = team.game
             binding.tvTeamRegion.text = team.region ?: "Region not specified"

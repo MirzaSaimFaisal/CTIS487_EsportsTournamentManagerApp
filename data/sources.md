@@ -1,0 +1,67 @@
+# VALORANT Champions 2024 playoffs
+
+[Bracket and standings](https://www.vlr.gg/event/2097/valorant-champions-2024)
+
+The standalone JSON contains only the playoffs. The expanded JSON also includes the original [app feed](https://jsonkeeper.com/b/G0IX4) unchanged. Treat those existing Counter-Strike records as demo data.
+
+Scores count maps. Wins, losses and appearances count playoff series only. Times are UTC. Each player's rating is the unweighted mean of their VLR series ratings, rounded to two decimals. Role is inferred from the [agent class](https://playvalorant.com/en-us/agents/) of the agent listed in the most series, with ties resolved by first occurrence in bracket order. It is an estimate. Country denotes the team region. Team logos and player photos are linked from VLR and may reflect newer branding or uniforms.
+
+## Match records
+
+- [Upper Quarterfinals - drx-vs-sentinels](https://www.vlr.gg/378822/drx-vs-sentinels-valorant-champions-2024-ubqf)
+- [Upper Quarterfinals - trace-esports-vs-edward-gaming](https://www.vlr.gg/378823/trace-esports-vs-edward-gaming-valorant-champions-2024-ubqf)
+- [Upper Quarterfinals - g2-esports-vs-leviat-n](https://www.vlr.gg/378824/g2-esports-vs-leviat-n-valorant-champions-2024-ubqf)
+- [Upper Quarterfinals - team-heretics-vs-fnatic](https://www.vlr.gg/378825/team-heretics-vs-fnatic-valorant-champions-2024-ubqf)
+- [Lower Round 1 - drx-vs-trace-esports](https://www.vlr.gg/378831/drx-vs-trace-esports-valorant-champions-2024-lr1)
+- [Lower Round 1 - g2-esports-vs-fnatic](https://www.vlr.gg/378832/g2-esports-vs-fnatic-valorant-champions-2024-lr1)
+- [Upper Semifinals - sentinels-vs-edward-gaming](https://www.vlr.gg/378826/sentinels-vs-edward-gaming-valorant-champions-2024-ubsf)
+- [Upper Semifinals - leviat-n-vs-team-heretics](https://www.vlr.gg/378827/leviat-n-vs-team-heretics-valorant-champions-2024-ubsf)
+- [Lower Round 2 - sentinels-vs-fnatic](https://www.vlr.gg/378834/sentinels-vs-fnatic-valorant-champions-2024-lr2)
+- [Lower Round 2 - team-heretics-vs-drx](https://www.vlr.gg/378833/team-heretics-vs-drx-valorant-champions-2024-lr2)
+- [Upper Final - edward-gaming-vs-leviat-n](https://www.vlr.gg/378828/edward-gaming-vs-leviat-n-valorant-champions-2024-ubf)
+- [Lower Round 3 - team-heretics-vs-sentinels](https://www.vlr.gg/378835/team-heretics-vs-sentinels-valorant-champions-2024-lr3)
+- [Lower Final - leviat-n-vs-team-heretics](https://www.vlr.gg/378836/leviat-n-vs-team-heretics-valorant-champions-2024-lbf)
+- [Grand Final - edward-gaming-vs-team-heretics](https://www.vlr.gg/378829/edward-gaming-vs-team-heretics-valorant-champions-2024-gf)
+
+## Player profiles
+
+- [Foxy9](https://www.vlr.gg/player/11600/foxy9)
+- [Flashback](https://www.vlr.gg/player/35013/flashback)
+- [BeYN](https://www.vlr.gg/player/4678/beyn)
+- [BuZz](https://www.vlr.gg/player/804/buzz)
+- [MaKo](https://www.vlr.gg/player/4462/mako)
+- [zekken](https://www.vlr.gg/player/4004/zekken)
+- [TenZ](https://www.vlr.gg/player/9/tenz)
+- [Zellsis](https://www.vlr.gg/player/729/zellsis)
+- [Sacy](https://www.vlr.gg/player/659/sacy)
+- [johnqt](https://www.vlr.gg/player/1265/johnqt)
+- [Kai](https://www.vlr.gg/player/37494/kai)
+- [FengF](https://www.vlr.gg/player/4770/fengf)
+- [LuoK1ng](https://www.vlr.gg/player/3045/luok1ng)
+- [Biank](https://www.vlr.gg/player/3021/biank)
+- [heybay](https://www.vlr.gg/player/4712/heybay)
+- [nobody](https://www.vlr.gg/player/3017/nobody)
+- [Smoggy](https://www.vlr.gg/player/4742/smoggy)
+- [ZmjjKK](https://www.vlr.gg/player/3520/zmjjkk)
+- [CHICHOO](https://www.vlr.gg/player/15559/chichoo)
+- [S1Mon](https://www.vlr.gg/player/13768/s1mon)
+- [leaf](https://www.vlr.gg/player/7873/leaf)
+- [trent](https://www.vlr.gg/player/15500/trent)
+- [valyn](https://www.vlr.gg/player/3885/valyn)
+- [JonahP](https://www.vlr.gg/player/4581/jonahp)
+- [icy](https://www.vlr.gg/player/8402/icy)
+- [C0M](https://www.vlr.gg/player/619/c0m)
+- [tex](https://www.vlr.gg/player/1818/tex)
+- [aspas](https://www.vlr.gg/player/8480/aspas)
+- [kiNgg](https://www.vlr.gg/player/8549/kingg)
+- [Mazino](https://www.vlr.gg/player/7603/mazino)
+- [Wo0t](https://www.vlr.gg/player/21328/wo0t)
+- [benjyfishy](https://www.vlr.gg/player/29873/benjyfishy)
+- [RieNs](https://www.vlr.gg/player/10971/riens)
+- [Boo](https://www.vlr.gg/player/1144/boo)
+- [MiniBoo](https://www.vlr.gg/player/18350/miniboo)
+- [Derke](https://www.vlr.gg/player/5022/derke)
+- [hiro](https://www.vlr.gg/player/29867/hiro)
+- [Chronicle](https://www.vlr.gg/player/458/chronicle)
+- [Alfajer](https://www.vlr.gg/player/9810/alfajer)
+- [Boaster](https://www.vlr.gg/player/438/boaster)

@@ -2,12 +2,10 @@ package com.example.ctis487_esportstournamentmanagerapp
 
 import android.app.AlertDialog
 import android.content.Intent
+import com.bumptech.glide.Glide
 import android.os.Bundle
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.ctis487_esportstournamentmanagerapp.adapter.PlayerAdapter
 import com.example.ctis487_esportstournamentmanagerapp.database.AppDatabase
@@ -43,22 +41,19 @@ class TeamDetailActivity : AppCompatActivity() {
             return
         }
 
-        // retrieving selected team
-        val team = db.teamDAO().getTeamById(teamId)
-
-        if (team == null) {
-            Toast.makeText(this,
-                "There is NO Team with this ID",
-                Toast.LENGTH_SHORT
-            ).show()
-
-            finish()
-            return
+        db.teamDAO().observeTeam(teamId).observe(this) { team ->
+            if (team == null) {
+                finish()
+            } else {
+                Glide.with(binding.imgTeamLogo)
+                    .load(team.img)
+                    .placeholder(android.R.drawable.ic_menu_gallery)
+                    .error(android.R.drawable.ic_menu_gallery)
+                    .into(binding.imgTeamLogo)
+                binding.tvTeamName.text = team.teamName
+                binding.tvTeamRank.text = "${team.game} - ${team.region ?: "Region not specified"}"
+            }
         }
-
-        // display team info
-        binding.tvTeamName.text = team.teamName
-        binding.tvTeamRank.text = "${team.game} · ${team.region ?: "Region not specified"}"
 
         // setup player RecyclerView
         playerAdapter = PlayerAdapter(this, arrayListOf())
@@ -102,29 +97,6 @@ class TeamDetailActivity : AppCompatActivity() {
         }
     }
 
-    private fun loadTeamInformation() {
-        val team = db.teamDAO().getTeamById(teamId)
-
-        if (team == null) {
-            finish()
-            return
-        }
-
-        binding.tvTeamName.text = team.teamName
-
-        binding.tvTeamRank.text =
-            "${team.game} · ${team.region ?: "Region not specified"}"
-    }
-
-    // when the editing Activity closes, the details screen reloads the latest information
-    override fun onResume() {
-        super.onResume()
-
-        if (::db.isInitialized && teamId != -1) {
-            loadTeamInformation()
-        }
-    }
-
     private fun confirmDeleteTeam(teamId: Int) {
         AlertDialog.Builder(this)
             .setTitle(R.string.delete_team_title)
@@ -137,23 +109,9 @@ class TeamDetailActivity : AppCompatActivity() {
     }
 
     private fun deleteTeam(teamId: Int) {
-        // remove players from the team
-        db.playerDAO().removePlayersFromTeam(teamId)
-        // remove tournament registrations
-        db.tournamentTeamDAO()
-            .unregisterTeamFromAllTournaments(teamId)
-        // retrieve the team
-
-        val team = db.teamDAO().getTeamById(teamId)
-        // delete the team
-        if (team != null) {
-            db.teamDAO().deleteTeam(team)
-            Toast.makeText(
-                this,
-                getString(R.string.team_deleted),
-                Toast.LENGTH_SHORT
-            ).show()
-            finish()
-        }
+        val team = db.teamDAO().getTeamById(teamId) ?: return
+        db.deleteTeam(this, team)
+        Toast.makeText(this, R.string.team_deleted, Toast.LENGTH_SHORT).show()
+        finish()
     }
 }

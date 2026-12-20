@@ -2,6 +2,7 @@ package com.example.ctis487_esportstournamentmanagerapp.adapter
 
 import android.content.Context
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.ctis487_esportstournamentmanagerapp.R
@@ -12,7 +13,8 @@ import com.example.ctis487_esportstournamentmanagerapp.databinding.ItemTournamen
 class TournamentAdapter(
     val context: Context,
     val tournaments: ArrayList<Tournament>,
-    private val onTournamentClick: (Tournament) -> Unit = {}
+    private val onTournamentClick: (Tournament) -> Unit,
+    private val onAddTeams: ((Tournament) -> Unit)? = null
 ) : RecyclerView.Adapter<TournamentAdapter.TournamentViewHolder>() {
 
     private val tournamentTeams = ArrayList<TournamentTeam>()
@@ -58,6 +60,8 @@ class TournamentAdapter(
 
         holder.bind(tournament, registeredCount)
 
+        holder.binding.btnAddTeams.visibility = if (onAddTeams == null) View.GONE else View.VISIBLE
+        holder.binding.btnAddTeams.setOnClickListener { onAddTeams?.invoke(tournament) }
         holder.itemView.setOnClickListener { onTournamentClick(tournament) }
     }
 
@@ -68,7 +72,7 @@ class TournamentAdapter(
 
     // Tournament ViewHolder
     class TournamentViewHolder(
-        private val binding: ItemTournamentBinding
+        val binding: ItemTournamentBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(tournament: Tournament, registeredCount: Int) {

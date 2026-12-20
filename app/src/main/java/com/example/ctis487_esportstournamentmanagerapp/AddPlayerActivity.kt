@@ -39,21 +39,24 @@ class AddPlayerActivity : AppCompatActivity() {
 
         if (playerId != -1) {
 
-            existingPlayer = db.playerDAO().getPlayerById(playerId)
+            val player = db.playerDAO().getPlayerById(playerId)
+            if (player == null) {
+                finish()
+                return
+            }
+            existingPlayer = player
 
-            existingPlayer?.let { player ->
-
+            if (savedInstanceState == null) {
                 binding.etPlayerName.setText(player.playerName)
                 binding.etGamerTag.setText(player.gamerTag)
                 binding.etPlayerRole.setText(player.role)
-
-                binding.toolbar.title = "Edit Player"
-                binding.tvSubHeading.text = "Update Player Details"
-                binding.btnSavePlayer.text = "Save Changes"
-
-                // delete button only shows when editing an already existing player
-                binding.btnDeletePlayer.visibility = View.VISIBLE
             }
+            binding.toolbar.title = "Edit Player"
+            binding.tvSubHeading.text = "Update Player Details"
+            binding.btnSavePlayer.text = "Save Changes"
+
+            // delete button only shows when editing an already existing player
+            binding.btnDeletePlayer.visibility = View.VISIBLE
         }
 
         // Back button
@@ -101,38 +104,17 @@ class AddPlayerActivity : AppCompatActivity() {
             return
         }
 
-        // Create Player object
-        val player = Player(
-            playerId = existingPlayer?.playerId ?: 0,
+        val player = (existingPlayer ?: Player(teamId = teamId)).copy(
             playerName = playerName,
             gamerTag = gamerTag,
-            role = role,
-            teamId = existingPlayer?.teamId ?: teamId,
-            matchesPlayed = existingPlayer?.matchesPlayed ?: 0,
-            wins = existingPlayer?.wins ?: 0,
-            rating = existingPlayer?.rating ?: 0.0
+            role = role
         )
-
         if (existingPlayer == null) {
-            // Insert player into Room
             db.playerDAO().insertPlayer(player)
-
-            Toast.makeText(
-                this,
-                "Player added successfully!",
-                Toast.LENGTH_SHORT
-            ).show()
         } else {
-            // Update existing player
             db.playerDAO().updatePlayer(player)
-
-            Toast.makeText(
-                this,
-                "Player updated successfully!",
-                Toast.LENGTH_SHORT
-            ).show()
         }
-
+        Toast.makeText(this, "Player saved", Toast.LENGTH_SHORT).show()
         finish()
     }
 
@@ -152,12 +134,9 @@ class AddPlayerActivity : AppCompatActivity() {
         val player = existingPlayer ?: return
 
         db.playerDAO().deletePlayer(player)
-        Toast.makeText(
-            this,
-            getString(R.string.player_deleted),
-            Toast.LENGTH_SHORT
-        ).show()
-
+        getSharedPreferences("deleted", MODE_PRIVATE).edit()
+            .putBoolean("player" + player.playerId, true).apply()
+        Toast.makeText(this, R.string.player_deleted, Toast.LENGTH_SHORT).show()
         finish()
     }
 }

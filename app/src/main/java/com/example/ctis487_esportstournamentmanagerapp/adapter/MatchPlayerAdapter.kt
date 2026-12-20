@@ -28,7 +28,7 @@ class MatchPlayerAdapter(private var players: List<Player> = emptyList()) :
     }
 
     override fun onBindViewHolder(holder: VH, position: Int) {
-        holder.text.text = players[position].playerName
+        holder.text.text = players[position].gamerTag
     }
 
     override fun getItemCount() = players.size

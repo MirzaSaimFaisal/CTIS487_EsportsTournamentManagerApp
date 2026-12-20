@@ -17,11 +17,7 @@ class AllDataUpdateWorker(
             val body = ApiClient.getClient().create(ApiService::class.java)
                 .getAll().execute().body() ?: return Result.retry()
 
-            val db = AppDatabase.getDB(applicationContext)   // <- context comes from here
-            db.teamDAO().insertTeams(body.teams)
-            db.playerDAO().insertPlayers(body.players)
-            db.tournamentDAO().insertTournaments(body.tournaments)
-            db.matchDAO().insertMatches(body.matches)
+            AppDatabase.getDB(applicationContext).saveData(applicationContext, body)
             Result.success()
         } catch (e: Exception) {
             Result.retry()

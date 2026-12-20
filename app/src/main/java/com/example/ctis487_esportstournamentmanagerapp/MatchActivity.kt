@@ -1,6 +1,9 @@
 package com.example.ctis487_esportstournamentmanagerapp
 
 import android.os.Bundle
+import com.bumptech.glide.Glide
+import com.example.ctis487_esportstournamentmanagerapp.databinding.DialogSetResultBinding
+import com.example.ctis487_esportstournamentmanagerapp.data.TournamentTeam
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -20,7 +23,6 @@ import android.view.ViewGroup
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import java.util.Calendar
-import com.example.ctis487_esportstournamentmanagerapp.data.TournamentTeam
 import com.example.ctis487_esportstournamentmanagerapp.databinding.DialogAddMatchBinding
 
 class MatchActivity : AppCompatActivity() {
@@ -36,6 +38,8 @@ class MatchActivity : AppCompatActivity() {
     private var teams = ArrayList<Team>()
     private var tournaments = ArrayList<Tournament>()
 
+    private var selectedId = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -46,7 +50,12 @@ class MatchActivity : AppCompatActivity() {
 
         binding.toolbar.setNavigationOnClickListener { finish() }
 
-        matchAdapter = MatchAdapter(this, ArrayList())
+        selectedId = savedInstanceState?.getInt("matchId") ?: intent.getIntExtra("matchId", 0)
+        matchAdapter = MatchAdapter(this, ArrayList()) { match ->
+            selectedId = match.matchId
+            refreshDetail()
+            binding.matchScroll.scrollTo(0, 0)
+        }
         binding.recyclerMatches.layoutManager = LinearLayoutManager(this)
         binding.recyclerMatches.adapter = matchAdapter
 
@@ -89,13 +98,15 @@ class MatchActivity : AppCompatActivity() {
         DatePickerDialog(
             this,
             { _, year, month, day ->
-                target.setText(String.format("%04d-%02d-%02d", year, month + 1, day))
+                target.setText(String.format(java.util.Locale.ROOT, "%04d-%02d-%02d", year, month + 1, day))
             },
             c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)
         ).show()
     }
 
     private fun showAddMatchDialog() {
+        val teams = this.teams.toList()
+        val tournaments = this.tournaments.toList()
         if (tournaments.isEmpty() || teams.size < 2) {
             Toast.makeText(this, "Sync data or create a tournament and teams first", Toast.LENGTH_LONG).show()
             return
@@ -134,23 +145,40 @@ class MatchActivity : AppCompatActivity() {
                 }
             }
 
-            db.matchDAO().insertMatch(
-                Match(
-                    tournamentId = tournament.tournamentId,
-                    teamAId = teamA.teamId,
-                    teamBId = teamB.teamId,
-                    round = round,
-                    matchDate = date,
-                    status = "Upcoming"
-                )
+            val registered = db.tournamentTeamDAO().registeredIds(tournament.tournamentId)
+            val teamIds = listOf(teamA.teamId, teamB.teamId)
+            val newTeams = teamIds.count { it !in registered }
+
+            if (tournament.status == "Completed") {
+                Toast.makeText(this, "Tournament is completed", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            if (!teamA.game.equals(tournament.game, true) || !teamB.game.equals(tournament.game, true)) {
+                Toast.makeText(this, "Select teams playing the tournament game", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            if (date < tournament.startDate.take(10) || date > tournament.endDate.take(10)) {
+                Toast.makeText(this, "Pick a date within the tournament", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            if (registered.size + newTeams > tournament.maxTeams) {
+                Toast.makeText(this, "Not enough tournament slots", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val match = Match(
+                tournamentId = tournament.tournamentId,
+                teamAId = teamA.teamId,
+                teamBId = teamB.teamId,
+                round = round,
+                matchDate = date
             )
-
-            // register both teams in the tournament so its team count stays correct
-            db.tournamentTeamDAO().registerTeam(TournamentTeam(tournament.tournamentId, teamA.teamId))
-            db.tournamentTeamDAO().registerTeam(TournamentTeam(tournament.tournamentId, teamB.teamId))
-
+            db.matchDAO().insertMatch(match)
+            for (id in teamIds) {
+                db.tournamentTeamDAO().registerTeam(TournamentTeam(tournament.tournamentId, id))
+            }
             Toast.makeText(this, "Match added", Toast.LENGTH_SHORT).show()
-            dialog.dismiss()   // the list updates itself through LiveData
+            dialog.dismiss()
         }
 
         dialog.show()
@@ -160,11 +188,13 @@ class MatchActivity : AppCompatActivity() {
         db.matchDAO().getAllMatches().observe(this) { list ->
             matches = ArrayList(list)
             matchAdapter.updateData(matches, teams)
+            refreshDetail()
         }
 
         db.teamDAO().getAllTeams().observe(this) { list ->
             teams = ArrayList(list)
             matchAdapter.updateData(matches, teams)
+            refreshDetail()
         }
 
         db.tournamentDAO().getAllTournaments().observe(this) { list ->
@@ -179,8 +209,16 @@ class MatchActivity : AppCompatActivity() {
         return if (id == 0) "TBD" else "Former team"
     }
 
-    fun showMatchDetail(match: Match) {
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt("matchId", selectedId)
+        super.onSaveInstanceState(outState)
+    }
+
+    private fun refreshDetail() {
+        val match = matches.find { it.matchId == selectedId } ?: return
         binding.matchHeader.visibility = View.VISIBLE
+        binding.btnSetResult.visibility = if (match.status == "Upcoming") View.VISIBLE else View.GONE
+        binding.btnSetResult.setOnClickListener { showResultDialog(match) }
 
         binding.tvMatchEvent.text = match.round + " • " + match.matchDate
         binding.tvMatchStatus.text = match.status
@@ -190,15 +228,53 @@ class MatchActivity : AppCompatActivity() {
 
         binding.tvTeamAName.text = teamName(match.teamAId)
         binding.tvTeamBName.text = teamName(match.teamBId)
+        Glide.with(this)
+            .load(teams.find { it.teamId == match.teamAId }?.img)
+            .error(android.R.drawable.ic_menu_gallery)
+            .into(binding.imgTeamA)
+        Glide.with(this)
+            .load(teams.find { it.teamId == match.teamBId }?.img)
+            .error(android.R.drawable.ic_menu_gallery)
+            .into(binding.imgTeamB)
 
-        val players = db.playerDAO()
-            .getPlayersByTeams(listOf(match.teamAId, match.teamBId))
-        playersAdapterA.updateData(
-            players.filter { it.teamId == match.teamAId }.take(5)
-        )
+        val players = db.playerDAO().getPlayersByTeams(listOf(match.teamAId, match.teamBId))
+        playersAdapterA.updateData(players.filter { it.teamId == match.teamAId }.take(5))
+        playersAdapterB.updateData(players.filter { it.teamId == match.teamBId }.take(5))
+    }
 
-        playersAdapterB.updateData(
-            players.filter { it.teamId == match.teamBId }.take(5)
-        )
+    private fun showResultDialog(match: Match) {
+        val d = DialogSetResultBinding.inflate(layoutInflater)
+        d.tvTeamALabel.text = teamName(match.teamAId)
+        d.tvTeamBLabel.text = teamName(match.teamBId)
+
+        val dialog = AlertDialog.Builder(this).setView(d.root).create()
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        d.btnCancel.setOnClickListener { dialog.dismiss() }
+        d.btnSave.setOnClickListener {
+            val scoreA = d.etScoreA.text.toString().toIntOrNull()
+            val scoreB = d.etScoreB.text.toString().toIntOrNull()
+            if (scoreA == null || scoreA < 0) {
+                d.etScoreA.error = "Enter a valid score"
+                return@setOnClickListener
+            }
+            if (scoreB == null || scoreB < 0) {
+                d.etScoreB.error = "Enter a valid score"
+                return@setOnClickListener
+            }
+
+            val winner = when {
+                scoreA > scoreB -> match.teamAId
+                scoreB > scoreA -> match.teamBId
+                else -> null
+            }
+            db.matchDAO().updateMatch(match.copy(
+                scoreA = scoreA,
+                scoreB = scoreB,
+                winnerTeamId = winner,
+                status = "Completed"
+            ))
+            dialog.dismiss()
+        }
+        dialog.show()
     }
 }

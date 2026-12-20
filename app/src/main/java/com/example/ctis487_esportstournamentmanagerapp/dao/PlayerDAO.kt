@@ -15,8 +15,11 @@ interface PlayerDAO {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertPlayer(player: Player)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     fun insertPlayers(list: List<Player>)
+
+    @Query("UPDATE players SET img = :url WHERE playerId = :id AND gamerTag = :tag AND img = ''")
+    fun fillMissingPhoto(id: Int, tag: String, url: String)
 
 
     @Update

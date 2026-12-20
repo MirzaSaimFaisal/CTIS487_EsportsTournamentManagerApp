@@ -15,7 +15,7 @@ interface MatchDAO {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertMatch(match: Match)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     fun insertMatches(matches: List<Match>)
 
     @Update
@@ -30,7 +30,7 @@ interface MatchDAO {
     @Query("SELECT * FROM matches WHERE matchId = :id")
     fun getMatchById(id: Int) : Match?
 
-    @Query("SELECT * FROM matches WHERE tournamentId = :tournamentId")
+    @Query("SELECT * FROM matches WHERE tournamentId = :tournamentId ORDER BY matchDate ASC")
     fun getMatchesByTournament(tournamentId: Int) : LiveData<List<Match>> // only gets the matches from that tournament
 
     @Query("SELECT * FROM matches WHERE status = :status")

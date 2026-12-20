@@ -14,8 +14,11 @@ interface TeamDAO {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertTeam(team: Team)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     fun insertTeams(teams: List<Team>)
+
+    @Query("UPDATE teams SET img = :url WHERE teamId = :id AND teamName = :name AND img = ''")
+    fun fillMissingLogo(id: Int, name: String, url: String)
 
     @Update
     fun update(team: Team) : Int
@@ -28,6 +31,9 @@ interface TeamDAO {
 
     @Query("SELECT * FROM teams WHERE teamId = :id") // retrieves the team whose ID matches the parameter id
     fun getTeamById(id: Int) : Team?
+
+    @Query("SELECT * FROM teams WHERE teamId = :id")
+    fun observeTeam(id: Int): LiveData<Team?>
 
     @Query("SELECT COUNT(*) FROM teams")
     fun getTeamCount(): Int

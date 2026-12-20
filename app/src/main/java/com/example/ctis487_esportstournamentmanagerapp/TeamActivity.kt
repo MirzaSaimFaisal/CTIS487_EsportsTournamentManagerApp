@@ -57,15 +57,8 @@ class TeamActivity : AppCompatActivity() {
             .setMessage("Are you sure you want to delete ${team.teamName}?")
             .setPositiveButton("Delete") { _, _ ->
 
-                // Remove player assignments
-                db.playerDAO().removePlayersFromTeam(team.teamId)
-
-                // Remove tournament registrations
-                db.tournamentTeamDAO()
-                    .unregisterTeamFromAllTournaments(team.teamId)
-
-                // Delete team
-                db.teamDAO().deleteTeam(team)
+                restoreTeamCard(itemView)
+                db.deleteTeam(this, team)
             }
             .setNegativeButton("Cancel") { _, _ ->
                 restoreTeamCard(itemView)

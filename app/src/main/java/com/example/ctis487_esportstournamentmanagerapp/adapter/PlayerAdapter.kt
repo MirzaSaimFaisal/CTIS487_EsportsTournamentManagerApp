@@ -1,6 +1,7 @@
 package com.example.ctis487_esportstournamentmanagerapp.adapter
 
 import android.content.Context
+import com.bumptech.glide.Glide
 import android.content.Intent
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -73,10 +74,11 @@ class PlayerAdapter(
             binding.tvPlayerRating.text =
                 String.format("%.2f", player.rating)
 
-            // Temporary placeholder image
-            binding.imgPlayer.setImageResource(
-                android.R.drawable.ic_menu_gallery
-            )
+            Glide.with(binding.imgPlayer)
+                .load(player.img)
+                .placeholder(android.R.drawable.ic_menu_gallery)
+                .error(android.R.drawable.ic_menu_gallery)
+                .into(binding.imgPlayer)
         }
     }
 }

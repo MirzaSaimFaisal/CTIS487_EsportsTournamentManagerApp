@@ -8,13 +8,13 @@ import com.google.gson.annotations.SerializedName
 data class Player (
 
     @PrimaryKey(autoGenerate = true)
-    @SerializedName("id")
+    @SerializedName(value = "playerId", alternate = ["id"])
     val playerId: Int = 0,
 
-    @SerializedName("name")
+    @SerializedName(value = "playerName", alternate = ["name"])
     val playerName: String = "",
 
-    @SerializedName("gamer_tag")
+    @SerializedName(value = "gamerTag", alternate = ["gamer_tag"])
     val gamerTag: String = "",
     val role: String = "",
     val teamId: Int? = null,

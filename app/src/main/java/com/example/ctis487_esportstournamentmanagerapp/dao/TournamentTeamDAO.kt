@@ -14,6 +14,9 @@ interface TournamentTeamDAO {
     @Insert(onConflict = OnConflictStrategy.IGNORE) // ignores insertion if combination of IDs already exists
     fun registerTeam(tournamentTeam: TournamentTeam) : Long // if duplicate, then returns -1 else rowID (thats why it returns Long)
 
+    @Query("SELECT teamId FROM tournament_teams WHERE tournamentId = :id")
+    fun registeredIds(id: Int): List<Int>
+
     @Delete
     fun removeTeam(tournamentTeam: TournamentTeam)
 

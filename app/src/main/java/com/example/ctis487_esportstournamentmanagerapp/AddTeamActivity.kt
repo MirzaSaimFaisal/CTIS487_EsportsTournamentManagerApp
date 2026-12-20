@@ -27,10 +27,14 @@ class AddTeamActivity : AppCompatActivity() {
         val teamId = intent.getIntExtra("teamId", -1)
 
         if (teamId != -1) {
-            existingTeam = db.teamDAO().getTeamById(teamId)
+            val team = db.teamDAO().getTeamById(teamId)
+            if (team == null) {
+                finish()
+                return
+            }
+            existingTeam = team
 
-            existingTeam?.let { team ->
-
+            if (savedInstanceState == null) {
                 binding.etTeamName.setText(team.teamName)
                 binding.etRegion.setText(team.region ?: "")
 
@@ -40,10 +44,9 @@ class AddTeamActivity : AppCompatActivity() {
                 if (position >= 0) {
                     binding.spinnerGame.setSelection(position)
                 }
-
-                binding.btnSaveTeam.text = "Save Changes"
-                binding.toolbar.title = "Edit Team"
             }
+            binding.btnSaveTeam.text = "Save Changes"
+            binding.toolbar.title = "Edit Team"
         }
 
         // back button
@@ -84,36 +87,17 @@ class AddTeamActivity : AppCompatActivity() {
             return
         }
 
-        // create Team object
-        val team = Team(
-            teamId = existingTeam?.teamId ?: 0,
+        val team = (existingTeam ?: Team()).copy(
             teamName = teamName,
             game = game,
-            region = region.ifEmpty { null },
-            wins = existingTeam?.wins ?: 0,
-            losses = existingTeam?.losses ?: 0
+            region = region.ifEmpty { null }
         )
-
         if (existingTeam == null) {
-            // insert team into Room
             db.teamDAO().insertTeam(team)
-
-            Toast.makeText(
-                this,
-                "Team created successfully!",
-                Toast.LENGTH_SHORT
-            ).show()
         } else {
             db.teamDAO().update(team)
-
-            Toast.makeText(
-                this,
-                "Team updated successfully!",
-                Toast.LENGTH_SHORT
-            ).show()
         }
-
-        // close Activity
+        Toast.makeText(this, "Team saved", Toast.LENGTH_SHORT).show()
         finish()
     }
 }

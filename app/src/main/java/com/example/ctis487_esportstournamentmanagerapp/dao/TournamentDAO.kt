@@ -15,7 +15,7 @@ interface TournamentDAO {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertTournament(tournament: Tournament)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     fun insertTournaments(list: List<Tournament>)
 
 

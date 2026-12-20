@@ -1,6 +1,8 @@
 package com.example.ctis487_esportstournamentmanagerapp
 
-import android.R.color
+import android.content.Intent
+import com.example.ctis487_esportstournamentmanagerapp.adapter.MatchAdapter
+import com.example.ctis487_esportstournamentmanagerapp.databinding.DialogTournamentDetailBinding
 import android.app.DatePickerDialog
 import android.os.Bundle
 import android.widget.ArrayAdapter
@@ -43,9 +45,11 @@ class TournamentActivity : AppCompatActivity() {
 
         binding.toolbar.setNavigationOnClickListener { finish() }
 
-        tournamentAdapter = TournamentAdapter(this, arrayListOf()) { tournament ->
-            showAddTeamsDialog(tournament)
-        }
+        tournamentAdapter = TournamentAdapter(
+            this, arrayListOf(),
+            onTournamentClick = { showTournamentDetail(it) },
+            onAddTeams = { showAddTeamsDialog(it) }
+        )
         binding.recyclerTournaments.layoutManager = LinearLayoutManager(this)
         binding.recyclerTournaments.adapter = tournamentAdapter
 
@@ -53,6 +57,40 @@ class TournamentActivity : AppCompatActivity() {
             showCreateDialog()
         }
         observeData()
+
+        if (savedInstanceState == null && intent.hasExtra("tournamentId")) {
+            val id = intent.getIntExtra("tournamentId", 0)
+            val tournament = db.tournamentDAO().getTournamentById(id)
+            if (tournament != null) showTournamentDetail(tournament)
+        }
+    }
+
+    private fun showTournamentDetail(tournament: Tournament) {
+        val d = DialogTournamentDetailBinding.inflate(layoutInflater)
+        d.tvDetailTitle.text = tournament.tournamentName
+        d.tvDetailInfo.text = tournament.game + " - " + tournament.format
+
+        val dialog = AlertDialog.Builder(this).setView(d.root).create()
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+        d.btnClose.setOnClickListener { dialog.dismiss() }
+
+        val adapter = MatchAdapter(this, arrayListOf()) { match ->
+            startActivity(Intent(this, MatchActivity::class.java).putExtra("matchId", match.matchId))
+        }
+        d.recyclerTournamentMatches.layoutManager = LinearLayoutManager(this)
+        d.recyclerTournamentMatches.adapter = adapter
+        dialog.show()
+
+        val matches = db.matchDAO().getMatchesByTournament(tournament.tournamentId)
+        val allTeams = db.teamDAO().getAllTeams()
+        matches.observe(dialog) { list ->
+            d.tvNoMatches.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
+            d.recyclerTournamentMatches.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE
+            adapter.updateData(list, allTeams.value ?: emptyList())
+        }
+        allTeams.observe(dialog) { list ->
+            adapter.updateData(matches.value ?: emptyList(), list)
+        }
     }
 
     private fun showCreateDialog() {
@@ -108,19 +146,18 @@ class TournamentActivity : AppCompatActivity() {
                 maxTeams < 2 -> { toast("A tournament needs at least 2 teams"); return@setOnClickListener }
             }
 
-            db.tournamentDAO().insertTournament(
-                Tournament(
-                    tournamentName = name,
-                    game = game,
-                    format = dialogBinding.spinnerFormat.selectedItem as String,
-                    startDate = start,
-                    endDate = end,
-                    maxTeams = maxTeams,
-                    status = "Upcoming"
-                )
+            val tournament = Tournament(
+                tournamentName = name,
+                game = game,
+                format = dialogBinding.spinnerFormat.selectedItem as String,
+                startDate = start,
+                endDate = end,
+                maxTeams = maxTeams,
+                status = "Upcoming"
             )
+            db.tournamentDAO().insertTournament(tournament)
             toast("Tournament created")
-            dialog.dismiss()   // the list updates itself through LiveData
+            dialog.dismiss()
         }
 
         dialog.show()
@@ -131,7 +168,7 @@ class TournamentActivity : AppCompatActivity() {
         DatePickerDialog(
             this,
             { _, year, month, day ->
-                target.setText(String.format("%04d-%02d-%02d", year, month + 1, day))
+                target.setText(String.format(java.util.Locale.ROOT, "%04d-%02d-%02d", year, month + 1, day))
             },
             c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)
         ).show()
@@ -156,11 +193,7 @@ class TournamentActivity : AppCompatActivity() {
     }
 
     private fun showAddTeamsDialog(tournament: Tournament) {
-        val registeredIds = tournamentTeams
-            .filter { it.tournamentId == tournament.tournamentId }
-            .map { it.teamId }
-            .toSet()
-
+        val registeredIds = db.tournamentTeamDAO().registeredIds(tournament.tournamentId)
         val slotsLeft = tournament.maxTeams - registeredIds.size
         val available = teams.filter { it.teamId !in registeredIds }
 
@@ -197,11 +230,11 @@ class TournamentActivity : AppCompatActivity() {
                 selected.size > slotsLeft -> { toast("Only $slotsLeft slot(s) left"); return@setOnClickListener }
             }
 
-            selected.forEach {
-                db.tournamentTeamDAO().registerTeam(TournamentTeam(tournament.tournamentId, it.teamId))
+            for (team in selected) {
+                db.tournamentTeamDAO().registerTeam(TournamentTeam(tournament.tournamentId, team.teamId))
             }
-            toast("${selected.size} team(s) added")
-            dialog.dismiss()   // the card's team count updates through LiveData
+            toast("Team registration saved")
+            dialog.dismiss()
         }
 
         dialog.show()

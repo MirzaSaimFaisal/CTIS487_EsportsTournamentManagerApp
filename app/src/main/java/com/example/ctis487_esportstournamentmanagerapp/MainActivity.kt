@@ -1,6 +1,9 @@
 package com.example.ctis487_esportstournamentmanagerapp
 
 import android.content.Intent
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 import android.os.Bundle
 import android.view.View
 import android.view.animation.AnimationUtils
@@ -22,9 +25,6 @@ import com.example.ctis487_esportstournamentmanagerapp.retrofit.ApiClient
 import com.example.ctis487_esportstournamentmanagerapp.retrofit.ApiService
 import com.example.ctis487_esportstournamentmanagerapp.utils.SoundManager
 import com.example.ctis487_esportstournamentmanagerapp.workers.AllDataUpdateWorker
-import retrofit2.Call
-import retrofit2.Callback
-import retrofit2.Response
 import java.util.concurrent.TimeUnit
 
 class MainActivity : AppCompatActivity() {
@@ -61,10 +61,15 @@ class MainActivity : AppCompatActivity() {
 
         setupAnimations()
 
-        matchAdapter = MatchAdapter(this, arrayListOf())
+        matchAdapter = MatchAdapter(this, arrayListOf()) { match ->
+            startActivity(Intent(this, MatchActivity::class.java).putExtra("matchId", match.matchId))
+        }
         bindingMain.recyclerMatches.adapter = matchAdapter
 
-        tournamentAdapter = TournamentAdapter(this, arrayListOf())
+        tournamentAdapter = TournamentAdapter(this, arrayListOf(), onTournamentClick = { tournament ->
+            startActivity(Intent(this, TournamentActivity::class.java)
+                .putExtra("tournamentId", tournament.tournamentId))
+        })
         bindingMain.recyclerTournaments.adapter = tournamentAdapter
 
         // observe Room (LiveData updates the screen after every sync)
@@ -111,48 +116,20 @@ class MainActivity : AppCompatActivity() {
         setFetchLoading(true)
 
         apiService.getAll().enqueue(object : Callback<AllData> {
-
             override fun onResponse(call: Call<AllData>, response: Response<AllData>) {
-                val body = response.body()
-
-                if (response.isSuccessful && body != null) {
-                    try {
-                        db.teamDAO().insertTeams(body.teams)
-                        db.playerDAO().insertPlayers(body.players)
-                        db.tournamentDAO().insertTournaments(body.tournaments)
-                        db.matchDAO().insertMatches(body.matches)
-
-                        // build tournament-team links from the matches
-                        body.matches
-                            .flatMap { match ->
-                                listOf(match.teamAId, match.teamBId)
-                                    .filter { it > 0 }
-                                    .map { teamId -> TournamentTeam(match.tournamentId, teamId) }
-                            }
-                            .filter { it.tournamentId > 0 }
-                            .distinct()
-                            .forEach { db.tournamentTeamDAO().registerTeam(it) }
-
-                        setFetchLoading(false)
-                        Toast.makeText(
-                            this@MainActivity,
-                            "Data fetched successfully!",
-                            Toast.LENGTH_SHORT
-                        ).show()
-
-                    } catch (e: Exception) {
-                        setFetchLoading(false)
-                        showError("Database error: ${e.message}")
-                    }
+                setFetchLoading(false)
+                val data = response.body()
+                if (response.isSuccessful && data != null) {
+                    db.saveData(this@MainActivity, data)
+                    Toast.makeText(this@MainActivity, "Data fetched successfully!", Toast.LENGTH_SHORT).show()
                 } else {
-                    setFetchLoading(false)
-                    showError("Failed to fetch data: HTTP ${response.code()}")
+                    showError("Could not fetch data")
                 }
             }
 
             override fun onFailure(call: Call<AllData>, t: Throwable) {
                 setFetchLoading(false)
-                showError("Sync failed: ${t.message}")
+                showError(t.message ?: "Could not fetch data")
             }
         })
     }

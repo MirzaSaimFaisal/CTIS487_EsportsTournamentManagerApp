@@ -23,6 +23,7 @@
         android:background="@color/item_background"/>
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/matchScroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -99,17 +100,32 @@
                         android:gravity="center_vertical"
                         android:orientation="horizontal">
 
-                        <TextView
-                            android:id="@+id/tvTeamAName"
-                            style="@style/HubBody"
+                        <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:gravity="center"
-                            android:textColor="@color/primary_text"
-                            android:textSize="16sp"
-                            android:textStyle="bold"
-                            tools:text="Vitality"/>
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical">
+
+                            <ImageView
+                                android:id="@+id/imgTeamA"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:layout_marginBottom="6dp"
+                                android:scaleType="fitCenter"
+                                android:contentDescription="@null"/>
+
+                            <TextView
+                                android:id="@+id/tvTeamAName"
+                                style="@style/HubBody"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:textColor="@color/primary_text"
+                                android:textSize="16sp"
+                                android:textStyle="bold"
+                                tools:text="Vitality"/>
+                        </LinearLayout>
 
                         <TextView
                             android:id="@+id/tvMatchScore"
@@ -123,17 +139,32 @@
                             android:textStyle="bold"
                             tools:text="2 : 1"/>
 
-                        <TextView
-                            android:id="@+id/tvTeamBName"
-                            style="@style/HubBody"
+                        <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:gravity="center"
-                            android:textColor="@color/primary_text"
-                            android:textSize="16sp"
-                            android:textStyle="bold"
-                            tools:text="NAVI"/>
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical">
+
+                            <ImageView
+                                android:id="@+id/imgTeamB"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:layout_marginBottom="6dp"
+                                android:scaleType="fitCenter"
+                                android:contentDescription="@null"/>
+
+                            <TextView
+                                android:id="@+id/tvTeamBName"
+                                style="@style/HubBody"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:textColor="@color/primary_text"
+                                android:textSize="16sp"
+                                android:textStyle="bold"
+                                tools:text="NAVI"/>
+                        </LinearLayout>
 
                     </LinearLayout>
 
