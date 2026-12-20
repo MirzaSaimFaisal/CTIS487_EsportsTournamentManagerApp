@@ -1,6 +1,10 @@
 package com.example.ctis487_esportstournamentmanagerapp.adapter
 
 import android.content.Context
+import kotlin.math.abs
+import android.view.MotionEvent
+import android.view.GestureDetector
+import android.view.View
 import com.bumptech.glide.Glide
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -13,7 +17,7 @@ import com.example.ctis487_esportstournamentmanagerapp.databinding.ItemMatchUpco
 class MatchAdapter(
     val context: Context,
     val matches: ArrayList<Match>,
-    private val onSwipeDelete: ((Match) -> Unit)? = null,
+    private val onSwipeDelete: ((Match, View) -> Unit)? = null,
     private val onMatchClick: (Match) -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
@@ -69,9 +73,68 @@ class MatchAdapter(
             holder.bind(match, teamA, teamB)
         }
 
-        holder.itemView.setOnClickListener { onMatchClick(match) }
-        if (onSwipeDelete != null) {
-            enableSwipeDelete(holder.itemView) { onSwipeDelete(match) }
+        holder.itemView.animate().cancel()
+        holder.itemView.translationX = 0f
+        holder.itemView.alpha = 1f
+        var isSwiping = false
+
+        // Normal card click
+        holder.itemView.setOnClickListener {
+            if (!isSwiping) {
+                onMatchClick(match)
+            }
+        }
+
+        // Detect swipe gesture
+        if (onSwipeDelete == null) return
+        val gestureDetector = GestureDetector(
+            context,
+            object : GestureDetector.SimpleOnGestureListener() {
+
+                override fun onDown(e: MotionEvent): Boolean {
+                    return true
+                }
+
+                override fun onFling(
+                    e1: MotionEvent?,
+                    e2: MotionEvent,
+                    velocityX: Float,
+                    velocityY: Float
+                ): Boolean {
+
+                    if (e1 != null) {
+                        val distanceX = e1.x - e2.x
+                        val distanceY = abs(e1.y - e2.y)
+
+                        if (
+                            distanceX > 100 &&
+                            distanceX > distanceY &&
+                            velocityX < -1000
+                        ) {
+                            isSwiping = true
+
+                            holder.itemView.animate()
+                                .translationX(-holder.itemView.width.toFloat())
+                                .alpha(0f)
+                                .setDuration(200)
+                                .withEndAction {
+                                    onSwipeDelete(match, holder.itemView)
+                                    isSwiping = false
+                                }
+                                .start()
+
+                            return true
+                        }
+                    }
+
+                    return false
+                }
+            }
+        )
+
+        holder.itemView.setOnTouchListener { _, event ->
+            gestureDetector.onTouchEvent(event)
+            false
         }
     }
 

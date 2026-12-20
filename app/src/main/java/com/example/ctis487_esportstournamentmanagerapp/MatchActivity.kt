@@ -1,6 +1,7 @@
 package com.example.ctis487_esportstournamentmanagerapp
 
 import android.os.Bundle
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.bumptech.glide.Glide
 import com.example.ctis487_esportstournamentmanagerapp.databinding.DialogSetResultBinding
 import com.example.ctis487_esportstournamentmanagerapp.data.TournamentTeam
@@ -51,7 +52,9 @@ class MatchActivity : AppCompatActivity() {
         binding.toolbar.setNavigationOnClickListener { finish() }
 
         selectedId = savedInstanceState?.getInt("matchId") ?: intent.getIntExtra("matchId", 0)
-        matchAdapter = MatchAdapter(this, ArrayList(), onSwipeDelete = { confirmDeleteMatch(it) }) { match ->
+        matchAdapter = MatchAdapter(this, ArrayList(), onSwipeDelete = { match, itemView ->
+            showDeleteConfirmation(match, itemView)
+        }) { match ->
             selectedId = match.matchId
             refreshDetail()
             binding.matchScroll.scrollTo(0, 0)
@@ -71,13 +74,30 @@ class MatchActivity : AppCompatActivity() {
         observeData()
     }
 
-    private fun confirmDeleteMatch(match: Match) {
-        AlertDialog.Builder(this)
-            .setTitle("Delete match?")
-            .setMessage("${teamName(match.teamAId)} vs ${teamName(match.teamBId)} - ${match.round}")
-            .setPositiveButton("Delete") { _, _ -> db.deleteMatch(this, match) }
-            .setNegativeButton("Cancel", null)
+    private fun showDeleteConfirmation(match: Match, itemView: View) {
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Delete Match?")
+            .setMessage("Are you sure you want to delete this match?")
+            .setPositiveButton("Delete") { _, _ ->
+                db.deleteMatch(this, match)
+                Toast.makeText(this, "Match deleted", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Cancel") { _, _ ->
+                restoreMatchCard(itemView)
+            }
+            .setOnCancelListener {
+                restoreMatchCard(itemView)
+            }
             .show()
+    }
+
+    private fun restoreMatchCard(itemView: View) {
+        itemView.animate()
+            .translationX(0f)
+            .alpha(1f)
+            .setDuration(200)
+            .start()
     }
 
     private fun darkAdapter(items: List<String>): ArrayAdapter<String> {

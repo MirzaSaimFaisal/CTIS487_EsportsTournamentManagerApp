@@ -1,6 +1,9 @@
 package com.example.ctis487_esportstournamentmanagerapp.adapter
 
 import android.content.Context
+import kotlin.math.abs
+import android.view.MotionEvent
+import android.view.GestureDetector
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -13,7 +16,7 @@ import com.example.ctis487_esportstournamentmanagerapp.databinding.ItemTournamen
 class TournamentAdapter(
     val context: Context,
     val tournaments: ArrayList<Tournament>,
-    private val onSwipeDelete: ((Tournament) -> Unit)? = null,
+    private val onSwipeDelete: ((Tournament, View) -> Unit)? = null,
     private val onTournamentClick: (Tournament) -> Unit,
     private val onAddTeams: ((Tournament) -> Unit)? = null
 ) : RecyclerView.Adapter<TournamentAdapter.TournamentViewHolder>() {
@@ -63,9 +66,61 @@ class TournamentAdapter(
 
         holder.binding.btnAddTeams.visibility = if (onAddTeams == null) View.GONE else View.VISIBLE
         holder.binding.btnAddTeams.setOnClickListener { onAddTeams?.invoke(tournament) }
-        holder.itemView.setOnClickListener { onTournamentClick(tournament) }
-        if (onSwipeDelete != null) {
-            enableSwipeDelete(holder.itemView) { onSwipeDelete(tournament) }
+        holder.itemView.animate().cancel()
+        holder.itemView.translationX = 0f
+        holder.itemView.alpha = 1f
+        var isSwiping = false
+
+        holder.itemView.setOnClickListener {
+            if (!isSwiping) {
+                onTournamentClick(tournament)
+            }
+        }
+
+        // gestureDetector for each tournament card
+        if (onSwipeDelete == null) return
+        val gestureDetector = GestureDetector(
+            context,
+            object : GestureDetector.SimpleOnGestureListener() {
+                override fun onDown(e: MotionEvent): Boolean {
+                    return true
+                }
+
+                override fun onFling(
+                    e1: MotionEvent?,
+                    e2: MotionEvent,
+                    velocityX: Float,
+                    velocityY: Float
+                ): Boolean {
+                    if (e1 != null) {
+                        val distanceX = e1.x - e2.x
+                        val distanceY = abs(e1.y - e2.y)
+
+                        // detect swipe towards left
+                        if (distanceX > 100 && distanceX > distanceY && velocityX < -1000) {
+                            isSwiping = true
+                            holder.itemView.animate()
+                                .translationX(-holder.itemView.width.toFloat())
+                                .alpha(0f)
+                                .setDuration(200)
+                                .withEndAction {
+                                    onSwipeDelete(tournament, holder.itemView)
+                                    isSwiping = false
+                                }
+                                .start()
+
+                            return true
+                        }
+                    }
+
+                    return false
+                }
+            }
+        )
+
+        holder.itemView.setOnTouchListener { _, event ->
+            gestureDetector.onTouchEvent(event)
+            false
         }
     }
 

@@ -2,6 +2,7 @@ package com.example.ctis487_esportstournamentmanagerapp
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.ctis487_esportstournamentmanagerapp.adapter.TeamAdapter
@@ -25,8 +26,8 @@ class TeamActivity : AppCompatActivity() {
         db = AppDatabase.getDB(this)
 
         // setting up RecyclerView
-        teamAdapter = TeamAdapter(this, arrayListOf()) { team ->
-            showDeleteConfirmation(team)
+        teamAdapter = TeamAdapter(this, arrayListOf()) { team, itemView ->
+            showDeleteConfirmation(team, itemView)
         }
 
         binding.recyclerTeams.layoutManager = LinearLayoutManager(this)
@@ -48,12 +49,29 @@ class TeamActivity : AppCompatActivity() {
         }
     }
 
-    private fun showDeleteConfirmation(team: Team) {
+    private fun showDeleteConfirmation(team: Team, itemView: View) {
+
         MaterialAlertDialogBuilder(this)
-            .setTitle("Delete team?")
-            .setMessage("Delete ${team.teamName}? Its players will become unassigned.")
-            .setPositiveButton("Delete") { _, _ -> db.deleteTeam(this, team) }
-            .setNegativeButton("Cancel", null)
+            .setTitle("Delete Team?")
+            .setMessage("Are you sure you want to delete ${team.teamName}?")
+            .setPositiveButton("Delete") { _, _ ->
+                db.deleteTeam(this, team)
+            }
+            .setNegativeButton("Cancel") { _, _ ->
+                restoreTeamCard(itemView)
+            }
+            .setOnCancelListener {
+                restoreTeamCard(itemView)
+            }
             .show()
+    }
+
+    private fun restoreTeamCard(itemView: View) {
+
+        itemView.animate()
+            .translationX(0f)
+            .alpha(1f)
+            .setDuration(200)
+            .start()
     }
 }

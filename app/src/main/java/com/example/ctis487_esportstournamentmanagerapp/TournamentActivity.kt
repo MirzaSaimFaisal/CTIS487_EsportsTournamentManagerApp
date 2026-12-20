@@ -5,6 +5,7 @@ import com.example.ctis487_esportstournamentmanagerapp.adapter.MatchAdapter
 import com.example.ctis487_esportstournamentmanagerapp.databinding.DialogTournamentDetailBinding
 import android.app.DatePickerDialog
 import android.os.Bundle
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.Toast
@@ -47,7 +48,9 @@ class TournamentActivity : AppCompatActivity() {
 
         tournamentAdapter = TournamentAdapter(
             this, arrayListOf(),
-            onSwipeDelete = { confirmDeleteTournament(it) },
+            onSwipeDelete = { tournament, itemView ->
+                showDeleteConfirmation(tournament, itemView)
+            },
             onTournamentClick = { showTournamentDetail(it) },
             onAddTeams = { showAddTeamsDialog(it) }
         )
@@ -66,13 +69,33 @@ class TournamentActivity : AppCompatActivity() {
         }
     }
 
-    private fun confirmDeleteTournament(tournament: Tournament) {
-        AlertDialog.Builder(this)
-            .setTitle("Delete tournament?")
-            .setMessage("Delete ${tournament.tournamentName} and all its matches and registrations? Teams and players will be kept.")
-            .setPositiveButton("Delete") { _, _ -> db.deleteTournament(this, tournament) }
-            .setNegativeButton("Cancel", null)
+    private fun showDeleteConfirmation(
+        tournament: Tournament,
+        itemView: View
+    ) {
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Delete Tournament?")
+            .setMessage("Are you sure you want to delete ${tournament.tournamentName} and all its matches and registrations?")
+            .setPositiveButton("Delete") { _, _ ->
+                db.deleteTournament(this, tournament)
+            }
+            .setNegativeButton("Cancel") { _, _ ->
+                restoreTournamentCard(itemView)
+            }
+            .setOnCancelListener {
+                restoreTournamentCard(itemView)
+            }
             .show()
+    }
+
+    private fun restoreTournamentCard(itemView: View) {
+
+        itemView.animate()
+            .translationX(0f)
+            .alpha(1f)
+            .setDuration(200)
+            .start()
     }
 
     private fun showTournamentDetail(tournament: Tournament) {
