@@ -20,6 +20,7 @@ import com.example.ctis487_esportstournamentmanagerapp.database.AppDatabase
 import com.example.ctis487_esportstournamentmanagerapp.databinding.ActivityMainBinding
 import com.example.ctis487_esportstournamentmanagerapp.retrofit.ApiClient
 import com.example.ctis487_esportstournamentmanagerapp.retrofit.ApiService
+import com.example.ctis487_esportstournamentmanagerapp.utils.SoundManager
 import com.example.ctis487_esportstournamentmanagerapp.workers.AllDataUpdateWorker
 import retrofit2.Call
 import retrofit2.Callback
@@ -28,16 +29,16 @@ import java.util.concurrent.TimeUnit
 
 class MainActivity : AppCompatActivity() {
 
-    lateinit var bindingMain : ActivityMainBinding
-    lateinit var db: AppDatabase
+    private lateinit var bindingMain: ActivityMainBinding
+    private lateinit var db: AppDatabase
+    private lateinit var apiService: ApiService
+    private lateinit var soundManager: SoundManager
 
-    lateinit var matchAdapter: MatchAdapter
-    lateinit var tournamentAdapter: TournamentAdapter
-    lateinit var apiService: ApiService
+    private lateinit var matchAdapter: MatchAdapter
+    private lateinit var tournamentAdapter: TournamentAdapter
 
     private var currentMatches = arrayListOf<Match>()
     private var currentTeams = arrayListOf<Team>()
-
     private var currentTournaments = arrayListOf<Tournament>()
     private var currentTournamentTeams = arrayListOf<TournamentTeam>()
 
@@ -47,75 +48,71 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(bindingMain.root)
 
-        // initialize database and API
+        // database, API and sound
         db = AppDatabase.getDB(this)
         apiService = ApiClient.getClient().create(ApiService::class.java)
-        //db.clearAllTables()
+        soundManager = SoundManager(this)
 
-        // setup RecyclerViews
-        bindingMain.recyclerMatches.layoutManager = LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false)
-        bindingMain.recyclerTournaments.layoutManager = LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false)
+        // RecyclerViews
+        bindingMain.recyclerMatches.layoutManager =
+            LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false)
+        bindingMain.recyclerTournaments.layoutManager =
+            LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false)
 
-        // setup card animations
         setupAnimations()
 
-        // observe database information
         matchAdapter = MatchAdapter(this, arrayListOf())
         bindingMain.recyclerMatches.adapter = matchAdapter
-
-        observeMatchData()
 
         tournamentAdapter = TournamentAdapter(this, arrayListOf())
         bindingMain.recyclerTournaments.adapter = tournamentAdapter
 
+        // observe Room (LiveData updates the screen after every sync)
+        observeMatchData()
         observeTournamentData()
 
-        // schedule background synchronization
+        // background synchronization
         scheduleAllDataSync()
 
-        // navigation -> Teams
+        // navigation
         bindingMain.btnManageTeams.setOnClickListener {
-
-            val intent = Intent(this, TeamActivity::class.java)
-
-            startActivity(intent)
+            soundManager.playButtonClick()
+            startActivity(Intent(this, TeamActivity::class.java))
         }
 
-        // navigation -> All matches
         bindingMain.tvViewAllMatches.setOnClickListener {
-            val intent = Intent(this, MatchActivity::class.java)
-            startActivity(intent)
+            soundManager.playButtonClick()
+            startActivity(Intent(this, MatchActivity::class.java))
+        }
+
+        bindingMain.tvViewAllTournaments.setOnClickListener {
+            soundManager.playButtonClick()
+            startActivity(Intent(this, TournamentActivity::class.java))
         }
 
         // fetch data from API
         bindingMain.btnFetchAll.setOnClickListener {
+            soundManager.playButtonClick()
             fetchAll()
         }
     }
 
     private fun setupAnimations() {
         bindingMain.recyclerMatches.layoutAnimation =
-            AnimationUtils.loadLayoutAnimation(
-                this,
-                R.anim.layout_fade_in
-            )
+            AnimationUtils.loadLayoutAnimation(this, R.anim.layout_fade_in)
 
         bindingMain.recyclerTournaments.layoutAnimation =
-            AnimationUtils.loadLayoutAnimation(
-                this,
-                R.anim.layout_fade_in
-            )
+            AnimationUtils.loadLayoutAnimation(this, R.anim.layout_fade_in)
     }
 
-    // fetch data from retrofit
+    // ---------- FETCH ----------
+
     private fun fetchAll() {
         setFetchLoading(true)
-        //bindingMain.btnFetchAll.isEnabled = false
 
         apiService.getAll().enqueue(object : Callback<AllData> {
 
             override fun onResponse(call: Call<AllData>, response: Response<AllData>) {
-                //bindingMain.btnFetchAll.isEnabled = true
                 val body = response.body()
 
                 if (response.isSuccessful && body != null) {
@@ -125,32 +122,18 @@ class MainActivity : AppCompatActivity() {
                         db.tournamentDAO().insertTournaments(body.tournaments)
                         db.matchDAO().insertMatches(body.matches)
 
-                        /*body.matches
-                            .flatMap {
-                                listOf(
-                                    TournamentTeam(it.tournamentId, it.teamAId),
-                                    TournamentTeam(it.tournamentId, it.teamBId)
-                                )
-                            }
-                            .distinct()
-                            .forEach { db.tournamentTeamDAO().registerTeam(it)
-                        }*/
+                        // build tournament-team links from the matches
                         body.matches
                             .flatMap { match ->
                                 listOf(match.teamAId, match.teamBId)
                                     .filter { it > 0 }
-                                    .map { teamId ->
-                                        TournamentTeam(match.tournamentId, teamId)
-                                    }
+                                    .map { teamId -> TournamentTeam(match.tournamentId, teamId) }
                             }
                             .filter { it.tournamentId > 0 }
                             .distinct()
-                            .forEach {
-                                db.tournamentTeamDAO().registerTeam(it)
-                            }
+                            .forEach { db.tournamentTeamDAO().registerTeam(it) }
 
                         setFetchLoading(false)
-
                         Toast.makeText(
                             this@MainActivity,
                             "Data fetched successfully!",
@@ -161,11 +144,9 @@ class MainActivity : AppCompatActivity() {
                         setFetchLoading(false)
                         showError("Database error: ${e.message}")
                     }
-                    // update your adapters here, e.g. tournamentAdapter.submitList(body.tournaments)
                 } else {
                     setFetchLoading(false)
                     showError("Failed to fetch data: HTTP ${response.code()}")
-
                 }
             }
 
@@ -176,7 +157,6 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
-    // fetch loading animation
     private fun setFetchLoading(isLoading: Boolean) {
         bindingMain.btnFetchAll.isEnabled = !isLoading
 
@@ -186,24 +166,17 @@ class MainActivity : AppCompatActivity() {
             .start()
 
         if (isLoading) {
-
             bindingMain.progressFetch.visibility = View.VISIBLE
             bindingMain.progressFetch.alpha = 0f
-
             bindingMain.progressFetch.animate()
                 .alpha(1f)
                 .setDuration(200)
                 .start()
-
         } else {
-
             bindingMain.progressFetch.animate()
                 .alpha(0f)
                 .setDuration(200)
-                .withEndAction {
-
-                    bindingMain.progressFetch.visibility = View.GONE
-                }
+                .withEndAction { bindingMain.progressFetch.visibility = View.GONE }
                 .start()
         }
     }
@@ -219,7 +192,7 @@ class MainActivity : AppCompatActivity() {
 
         WorkManager.getInstance(applicationContext).enqueueUniquePeriodicWork(
             "all_data_sync",
-            ExistingPeriodicWorkPolicy.KEEP,   // don't create duplicates on every app launch
+            ExistingPeriodicWorkPolicy.KEEP,   // no duplicates on every launch
             request
         )
     }
@@ -228,13 +201,13 @@ class MainActivity : AppCompatActivity() {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 
+    // ---------- OBSERVERS ----------
+
     private fun observeMatchData() {
         db.matchDAO().getAllMatches().observe(this) { matches ->
-            //currentMatches = ArrayList()
-            currentMatches.clear()
-            /*if (matches.isNotEmpty()) {
-                currentMatches.add(matches[0])
-            }*/
+            // new list each time, so it never shares state with the adapter's copy
+            currentMatches = ArrayList()
+
             val featuredMatch =
                 matches.firstOrNull { it.status == "Live" }
                     ?: matches.firstOrNull { it.status == "Upcoming" }
@@ -244,45 +217,44 @@ class MainActivity : AppCompatActivity() {
                 currentMatches.add(featuredMatch)
             }
 
-            matchAdapter.updateData(
-                currentMatches,
-                currentTeams
-            )
-            // start card animation after data arrives
+            matchAdapter.updateData(currentMatches, currentTeams)
             bindingMain.recyclerMatches.scheduleLayoutAnimation()
         }
 
         db.teamDAO().getAllTeams().observe(this) { teams ->
             currentTeams = ArrayList(teams)
 
-            matchAdapter.updateData(
-                currentMatches,
-                currentTeams
-            )
-
+            matchAdapter.updateData(currentMatches, currentTeams)
             bindingMain.recyclerMatches.scheduleLayoutAnimation()
         }
     }
 
     private fun observeTournamentData() {
         db.tournamentDAO().getAllTournaments().observe(this) { tournaments ->
-            currentTournaments = ArrayList(tournaments)
+            currentTournaments = ArrayList()
 
-            tournamentAdapter.updateData(
-                currentTournaments,
-                currentTournamentTeams
-            )
+            // prefer an ongoing tournament, otherwise the first one
+            val featured = tournaments.firstOrNull { it.status == "Ongoing" }
+                ?: tournaments.firstOrNull()
+
+            if (featured != null) {
+                currentTournaments.add(featured)
+            }
+
+            tournamentAdapter.updateData(currentTournaments, currentTournamentTeams)
             bindingMain.recyclerTournaments.scheduleLayoutAnimation()
         }
 
         db.tournamentTeamDAO().getAllTournamentTeams().observe(this) { tournamentTeams ->
             currentTournamentTeams = ArrayList(tournamentTeams)
 
-            tournamentAdapter.updateData(
-                currentTournaments,
-                currentTournamentTeams
-            )
+            tournamentAdapter.updateData(currentTournaments, currentTournamentTeams)
             bindingMain.recyclerTournaments.scheduleLayoutAnimation()
         }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        soundManager.release()
     }
 }

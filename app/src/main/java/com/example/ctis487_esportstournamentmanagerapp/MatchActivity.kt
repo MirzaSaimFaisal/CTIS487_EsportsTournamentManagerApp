@@ -6,11 +6,22 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.ctis487_esportstournamentmanagerapp.adapter.MatchAdapter
 import com.example.ctis487_esportstournamentmanagerapp.adapter.MatchPlayerAdapter
-import com.example.ctis487_esportstournamentmanagerapp.adapter.PlayerAdapter
 import com.example.ctis487_esportstournamentmanagerapp.data.Match
 import com.example.ctis487_esportstournamentmanagerapp.data.Team
+import com.example.ctis487_esportstournamentmanagerapp.data.Tournament
 import com.example.ctis487_esportstournamentmanagerapp.database.AppDatabase
 import com.example.ctis487_esportstournamentmanagerapp.databinding.ActivityMatchBinding
+import android.app.DatePickerDialog
+import android.widget.ArrayAdapter
+import android.widget.EditText
+import android.widget.TextView
+import android.widget.Toast
+import android.view.ViewGroup
+import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
+import java.util.Calendar
+import com.example.ctis487_esportstournamentmanagerapp.data.TournamentTeam
+import com.example.ctis487_esportstournamentmanagerapp.databinding.DialogAddMatchBinding
 
 class MatchActivity : AppCompatActivity() {
 
@@ -23,6 +34,7 @@ class MatchActivity : AppCompatActivity() {
 
     private var matches = ArrayList<Match>()
     private var teams = ArrayList<Team>()
+    private var tournaments = ArrayList<Tournament>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,7 +57,103 @@ class MatchActivity : AppCompatActivity() {
         binding.recyclerPlayersA.adapter = playersAdapterA
         binding.recyclerPlayersB.adapter = playersAdapterB
 
+        binding.btnAddMatch.setOnClickListener { showAddMatchDialog() }
+
         observeData()
+    }
+
+    private fun darkAdapter(items: List<String>): ArrayAdapter<String> {
+        val textColor = ContextCompat.getColor(this, R.color.primary_text)
+        val bgColor = ContextCompat.getColor(this, R.color.item_background)
+
+        return object : ArrayAdapter<String>(
+            this, android.R.layout.simple_spinner_dropdown_item, items
+        ) {
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val v = super.getView(position, convertView, parent) as TextView
+                v.setTextColor(textColor)
+                return v
+            }
+
+            override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val v = super.getDropDownView(position, convertView, parent) as TextView
+                v.setTextColor(textColor)
+                v.setBackgroundColor(bgColor)
+                return v
+            }
+        }
+    }
+
+    private fun pickDate(target: EditText) {
+        val c = Calendar.getInstance()
+        DatePickerDialog(
+            this,
+            { _, year, month, day ->
+                target.setText(String.format("%04d-%02d-%02d", year, month + 1, day))
+            },
+            c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)
+        ).show()
+    }
+
+    private fun showAddMatchDialog() {
+        if (tournaments.isEmpty() || teams.size < 2) {
+            Toast.makeText(this, "Sync data or create a tournament and teams first", Toast.LENGTH_LONG).show()
+            return
+        }
+
+        val d = DialogAddMatchBinding.inflate(layoutInflater)
+
+        d.spinnerTournament.adapter = darkAdapter(tournaments.map { it.tournamentName })
+        d.spinnerTeamA.adapter = darkAdapter(teams.map { it.teamName })
+        d.spinnerTeamB.adapter = darkAdapter(teams.map { it.teamName })
+        d.spinnerTeamB.setSelection(1)   // different default from Team A
+
+        d.etMatchDate.setOnClickListener { pickDate(d.etMatchDate) }
+
+        val dialog = AlertDialog.Builder(this).setView(d.root).create()
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+
+        d.btnCancel.setOnClickListener { dialog.dismiss() }
+
+        d.btnSave.setOnClickListener {
+            val tournament = tournaments[d.spinnerTournament.selectedItemPosition]
+            val teamA = teams[d.spinnerTeamA.selectedItemPosition]
+            val teamB = teams[d.spinnerTeamB.selectedItemPosition]
+            val round = d.etRound.text.toString().trim()
+            val date = d.etMatchDate.text.toString()
+
+            when {
+                teamA.teamId == teamB.teamId -> {
+                    Toast.makeText(this, "Pick two different teams", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                round.isEmpty() -> { d.etRound.error = "Enter a round"; return@setOnClickListener }
+                date.isEmpty() -> {
+                    Toast.makeText(this, "Pick a match date", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+            }
+
+            db.matchDAO().insertMatch(
+                Match(
+                    tournamentId = tournament.tournamentId,
+                    teamAId = teamA.teamId,
+                    teamBId = teamB.teamId,
+                    round = round,
+                    matchDate = date,
+                    status = "Upcoming"
+                )
+            )
+
+            // register both teams in the tournament so its team count stays correct
+            db.tournamentTeamDAO().registerTeam(TournamentTeam(tournament.tournamentId, teamA.teamId))
+            db.tournamentTeamDAO().registerTeam(TournamentTeam(tournament.tournamentId, teamB.teamId))
+
+            Toast.makeText(this, "Match added", Toast.LENGTH_SHORT).show()
+            dialog.dismiss()   // the list updates itself through LiveData
+        }
+
+        dialog.show()
     }
 
     private fun observeData() {
@@ -57,6 +165,10 @@ class MatchActivity : AppCompatActivity() {
         db.teamDAO().getAllTeams().observe(this) { list ->
             teams = ArrayList(list)
             matchAdapter.updateData(matches, teams)
+        }
+
+        db.tournamentDAO().getAllTournaments().observe(this) { list ->
+            tournaments = ArrayList(list)
         }
     }
 

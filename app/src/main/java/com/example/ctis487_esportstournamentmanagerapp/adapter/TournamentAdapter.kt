@@ -11,7 +11,8 @@ import com.example.ctis487_esportstournamentmanagerapp.databinding.ItemTournamen
 
 class TournamentAdapter(
     val context: Context,
-    val tournaments: ArrayList<Tournament>
+    val tournaments: ArrayList<Tournament>,
+    private val onTournamentClick: (Tournament) -> Unit = {}
 ) : RecyclerView.Adapter<TournamentAdapter.TournamentViewHolder>() {
 
     private val tournamentTeams = ArrayList<TournamentTeam>()
@@ -56,6 +57,8 @@ class TournamentAdapter(
         }
 
         holder.bind(tournament, registeredCount)
+
+        holder.itemView.setOnClickListener { onTournamentClick(tournament) }
     }
 
     override fun getItemCount(): Int {
