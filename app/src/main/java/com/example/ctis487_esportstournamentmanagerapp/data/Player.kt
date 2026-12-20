@@ -20,6 +20,7 @@ data class Player (
     val teamId: Int? = null,
     val matchesPlayed: Int = 0,
     val wins: Int = 0,
+    @SerializedName("img")
     val img: String = "",
     var rating: Double = 0.0
 )
